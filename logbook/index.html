@@ -257,7 +257,7 @@
       display: flex;
       justify-content: space-between;
       box-shadow: var(--shadow-lg); /* Deeper shadow */
-      margin-bottom: 32px;
+      margin-bottom: 24px;
       border: 1px solid var(--border);
       position: relative;
       overflow: hidden;
@@ -309,7 +309,7 @@
     .section-title {
       font-size: 20px;
       color: var(--text-main);
-      margin-bottom: 20px;
+      margin-bottom: 14px;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -317,10 +317,23 @@
       gap: 12px;
     }
 
+    /* === COMPACT SECTION COUNT FOOTER === */
+    .section-count-footer {
+      text-align: center;
+      margin-top: 10px;
+      padding-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+      letter-spacing: 1px;
+      border-top: 1px dashed var(--border);
+      text-transform: uppercase;
+    }
+
     /* === EXPENSE SECTION === */
     .expense-section {
-      margin-top: 40px;
-      padding-top: 28px;
+      margin-top: 20px;
+      padding-top: 18px;
       border-top: 1px solid var(--border);
       display: none; /* Hidden automatically if no expenses exist */
     }
@@ -339,11 +352,70 @@
       white-space: nowrap;
     }
 
+    /* === BOTTOM GROSS SALES SUMMARY (SHOWN ONLY WHEN EXPENSES EXIST) === */
+    .gross-summary-section {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+
+    .gross-summary-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .gross-summary-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .gross-summary-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--input-bg);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .gross-summary-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 18px 14px;
+      display: flex;
+      justify-content: space-between;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      gap: 8px;
+    }
+
+    .gross-summary-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(135deg, #64748b 0%, #94a3b8 100%);
+    }
+
+    .gross-summary-card .summary-value {
+      font-size: clamp(15px, 3.6vw, 22px);
+    }
+
     .history-card {
       background: var(--card-bg);
       border-radius: 16px; /* App-like rounding */
       padding: 24px; /* Increased padding to make card bigger */
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -752,7 +824,7 @@
       #historyList > div:last-child,
       #expenseList > div:last-child {
         flex: 1 1 100%;
-        margin-top: 10px;
+        margin-top: 4px;
       }
     }
 
@@ -844,6 +916,28 @@
         <span id="totalExpenseView" class="expense-total-pill"></span>
       </div>
       <div id="expenseList"></div>
+    </div>
+
+    <!-- === BOTTOM GROSS SALES SUMMARY (SHOWN ONLY WHEN EXPENSES EXIST) === -->
+    <div id="grossSummarySection" class="gross-summary-section">
+      <div class="gross-summary-header">
+        <span class="gross-summary-title">Gross Sales</span>
+        <span class="gross-summary-tag">Before Expenses</span>
+      </div>
+      <div class="gross-summary-card">
+        <div class="summary-item">
+          <div class="summary-label">Gross Cash</div>
+          <div class="summary-value text-cash" id="grossCashView">₹0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Gross Online</div>
+          <div class="summary-value text-online" id="grossOnlineView">₹0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Gross Total</div>
+          <div class="summary-value text-total" id="grossSalesView">₹0</div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1147,11 +1241,15 @@
     const entryForm = document.getElementById('entryForm');
     const historyList = document.getElementById('historyList');
 
-    // === EXPENSE UI ELEMENTS ===
+    // === EXPENSE & GROSS SUMMARY UI ELEMENTS ===
     const expenseSection = document.getElementById('expenseSection');
     const expenseTitleText = document.getElementById('expenseTitleText');
     const totalExpenseView = document.getElementById('totalExpenseView');
     const expenseListEl = document.getElementById('expenseList');
+    const grossSummarySection = document.getElementById('grossSummarySection');
+    const grossCashView = document.getElementById('grossCashView');
+    const grossOnlineView = document.getElementById('grossOnlineView');
+    const grossSalesView = document.getElementById('grossSalesView');
     const expenseModal = document.getElementById('expenseModal');
     const expenseModalOverlay = document.getElementById('expenseModalOverlay');
     const closeExpenseModalBtn = document.getElementById('closeExpenseModalBtn');
@@ -1425,6 +1523,7 @@
       historyList.innerHTML = '<div class="skeleton skeleton-card"></div><div class="skeleton skeleton-card"></div><div class="skeleton skeleton-card"></div>';
       expenseSection.style.display = 'none';
       expenseListEl.innerHTML = '';
+      grossSummarySection.style.display = 'none';
 
       const q = query(transactionsRef, where("dateString", "==", targetDate));
       
@@ -1435,6 +1534,8 @@
 
         let totalCash = 0;
         let totalOnline = 0;
+        let grossCash = 0;
+        let grossOnline = 0;
         let totalExpense = 0;
         const txList = [];
         const expenseList = [];
@@ -1454,6 +1555,8 @@
             totalOnline -= data.onlineAmount || 0;
           } else {
             txList.push(txObj);
+            grossCash += data.cashAmount || 0;
+            grossOnline += data.onlineAmount || 0;
             totalCash += data.cashAmount || 0;
             totalOnline += data.onlineAmount || 0;
           }
@@ -1515,15 +1618,15 @@
               </div>
             </div>
           `}).join('') + `
-            <div style="text-align: center; margin-top: 28px; padding-top: 20px; font-size: 14px; color: var(--text-muted); font-weight: 700; letter-spacing: 1px; border-top: 1px dashed var(--border); text-transform: uppercase;">
-              — Showing ${txList.length} ${txList.length === 1 ? 'Entry' : 'Entries'} —
+            <div class="section-count-footer">
+              ${txList.length} ${txList.length === 1 ? 'Entry' : 'Entries'}
             </div>
           `;
         } else {
-          historyList.innerHTML = `<p style="color: var(--text-muted); text-align: center; margin-top: 48px; font-weight: 600; font-size: 16px;">No entries found for this date.</p>`;
+          historyList.innerHTML = `<p style="color: var(--text-muted); text-align: center; margin-top: 32px; font-weight: 600; font-size: 16px;">No entries found for this date.</p>`;
         }
 
-        // === RENDER SEPARATE EXPENSE SECTION ONLY IF EXPENSES EXIST ===
+        // === RENDER SEPARATE EXPENSE SECTION & BOTTOM GROSS SUMMARY ONLY IF EXPENSES EXIST ===
         if (expenseList.length > 0) {
           expenseList.sort((a, b) => {
             const timeA = a.timestamp ? a.timestamp.toMillis() : 0;
@@ -1563,13 +1666,19 @@
               </div>
             </div>
           `}).join('') + `
-            <div style="text-align: center; margin-top: 28px; padding-top: 20px; font-size: 14px; color: var(--text-muted); font-weight: 700; letter-spacing: 1px; border-top: 1px dashed var(--border); text-transform: uppercase;">
-              — Showing ${expenseList.length} ${expenseList.length === 1 ? 'Expense' : 'Expenses'} —
+            <div class="section-count-footer">
+              ${expenseList.length} ${expenseList.length === 1 ? 'Expense' : 'Expenses'}
             </div>
           `;
+
+          grossCashView.innerText = formatCurrency(grossCash);
+          grossOnlineView.innerText = formatCurrency(grossOnline);
+          grossSalesView.innerText = formatCurrency(grossCash + grossOnline);
+          grossSummarySection.style.display = 'block';
         } else {
           expenseSection.style.display = 'none';
           expenseListEl.innerHTML = '';
+          grossSummarySection.style.display = 'none';
         }
       }, (error) => {
         console.error("Firebase Read Error:", error);
@@ -1642,7 +1751,7 @@
       }
     });
 
-    // === BULLETPROOF IMAGE REPORT (REWRITTEN & CORRECTED) ===
+    // === BULLETPROOF IMAGE REPORT (DYNAMIC SCALING FOR 30+ ENTRIES) ===
     window.processImageReport = async (action) => {
       const selectedDate = reportDateInput.value;
       if(!selectedDate) return customAlert("Please select a valid date.");
@@ -1667,6 +1776,7 @@
         const q = query(transactionsRef, where("dateString", "==", selectedDate));
         const snapshot = await getDocs(q);
         let totalCash = 0, totalOnline = 0, totalExpense = 0;
+        let grossCash = 0, grossOnline = 0;
         let entries = [];
         let expenses = [];
         
@@ -1680,6 +1790,8 @@
             totalOnline -= tx.onlineAmount || 0;
             expenses.push(tx);
           } else {
+            grossCash += tx.cashAmount || 0;
+            grossOnline += tx.onlineAmount || 0;
             totalCash += tx.cashAmount || 0;
             totalOnline += tx.onlineAmount || 0;
             entries.push(tx);
@@ -1699,6 +1811,7 @@
         });
 
         const totalSales = totalCash + totalOnline;
+        const grossTotalSales = grossCash + grossOnline;
         const formattedDate = new Date(selectedDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
         // 3. Create Safe Offscreen Node 
@@ -1711,39 +1824,39 @@
         captureContainer.style.height = 'max-content';
         captureContainer.style.backgroundColor = '#121212';
         captureContainer.style.color = '#F5F5F7';
-        captureContainer.style.padding = '60px';
+        captureContainer.style.padding = '48px 52px';
         captureContainer.style.fontFamily = "'Segoe UI', Roboto, system-ui, sans-serif";
         captureContainer.style.boxSizing = 'border-box';
 
         let html = `
-          <div style="text-align: center; margin-bottom: 40px; padding: 40px 30px; background: linear-gradient(145deg, #1A1A1A, #121212); border-radius: 20px; border: 1px solid #38383A; box-shadow: 0 15px 35px rgba(0,0,0,0.4);">
-            <h1 style="margin: 0; font-size: 46px; font-weight: 900; background: linear-gradient(135deg, #10b981 0%, #059669 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; letter-spacing: 1px;">Meena Marketing</h1>
-            <h2 style="margin: 8px 0 0 0; font-size: 26px; color: #F5F5F7; font-weight: 700; letter-spacing: 4px;">DAILY LOGS</h2>
-            <div style="margin: 24px auto 0; width: 60px; height: 4px; background: #10b981; border-radius: 2px;"></div>
-            <h3 style="margin-top: 24px; font-size: 20px; color: #A1A1A6; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Sales Report • ${formattedDate}</h3>
+          <div style="text-align: center; margin-bottom: 28px; padding: 34px 28px; background: linear-gradient(145deg, #1A1A1A, #121212); border-radius: 20px; border: 1px solid #38383A; box-shadow: 0 15px 35px rgba(0,0,0,0.4);">
+            <h1 style="margin: 0; font-size: 44px; font-weight: 900; background: linear-gradient(135deg, #10b981 0%, #059669 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; letter-spacing: 1px;">Meena Marketing</h1>
+            <h2 style="margin: 6px 0 0 0; font-size: 24px; color: #F5F5F7; font-weight: 700; letter-spacing: 4px;">DAILY LOGS</h2>
+            <div style="margin: 20px auto 0; width: 60px; height: 4px; background: #10b981; border-radius: 2px;"></div>
+            <h3 style="margin-top: 20px; margin-bottom: 0; font-size: 19px; color: #A1A1A6; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Sales Report • ${formattedDate}</h3>
           </div>
           
-          <div style="display: flex; justify-content: space-between; background: #1E1E1E; border: 1px solid #38383A; border-radius: 20px; padding: 40px; margin-bottom: 40px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+          <div style="display: flex; justify-content: space-between; background: #1E1E1E; border: 1px solid #38383A; border-radius: 20px; padding: 32px 24px; margin-bottom: 28px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
             <div style="flex: 1; text-align: center; border-right: 1px solid #38383A;">
-              <div style="font-size: 16px; color: #A1A1A6; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 12px;">Total Cash</div>
-              <div style="font-size: 42px; font-weight: 800; color: #2ba640; word-break: break-all;">${formatCurrency(totalCash)}</div>
+              <div style="font-size: 15px; color: #A1A1A6; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 10px;">Total Cash</div>
+              <div style="font-size: 40px; font-weight: 800; color: #2ba640; word-break: break-all;">${formatCurrency(totalCash)}</div>
             </div>
             <div style="flex: 1; text-align: center; border-right: 1px solid #38383A;">
-              <div style="font-size: 16px; color: #A1A1A6; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 12px;">Total Online</div>
-              <div style="font-size: 42px; font-weight: 800; color: #3ea6ff; word-break: break-all;">${formatCurrency(totalOnline)}</div>
+              <div style="font-size: 15px; color: #A1A1A6; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 10px;">Total Online</div>
+              <div style="font-size: 40px; font-weight: 800; color: #3ea6ff; word-break: break-all;">${formatCurrency(totalOnline)}</div>
             </div>
             <div style="flex: 1; text-align: center;">
-              <div style="font-size: 16px; color: #A1A1A6; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 12px;">Total Sales</div>
-              <div style="font-size: 42px; font-weight: 800; color: #10b981; word-break: break-all;">${formatCurrency(totalSales)}</div>
+              <div style="font-size: 15px; color: #A1A1A6; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 10px;">Total Sales</div>
+              <div style="font-size: 40px; font-weight: 800; color: #10b981; word-break: break-all;">${formatCurrency(totalSales)}</div>
             </div>
           </div>
         `;
 
         if(entries.length > 0) {
-          html += `<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch;">`;
+          html += `<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch;">`;
 
           entries.forEach((tx, idx) => {
-            let splitDetails = tx.mode === 'Split' ? `<div style="margin-top: 14px; display: flex; justify-content: space-between; font-size: 15px; font-weight: 700;"><span style="color:#2ba640;">Cash: ${formatCurrency(tx.cashAmount)}</span><span style="color:#3ea6ff;">Online: ${formatCurrency(tx.onlineAmount)}</span></div>` : '';
+            let splitDetails = tx.mode === 'Split' ? `<div style="margin-top: 12px; display: flex; justify-content: space-between; font-size: 15px; font-weight: 700;"><span style="color:#2ba640;">Cash: ${formatCurrency(tx.cashAmount)}</span><span style="color:#3ea6ff;">Online: ${formatCurrency(tx.onlineAmount)}</span></div>` : '';
             
             const isOldBalance = tx.isOldBalance;
             const isPending = tx.isPending;
@@ -1762,13 +1875,13 @@
               badgeHTML = `<span style="display: inline-flex; align-items: center; gap: 4px; background: rgba(245,158,11,0.15); color: #fbbf24; padding: 4px 8px; border-radius: 6px; font-weight: 800; font-size: 12px; letter-spacing: 0.5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> PENDING</span>`;
             }
 
-            let pendingDetails = isPending ? `<div style="margin-top: 14px; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px; padding: 12px; display: flex; justify-content: space-between; align-items: center;"><span style="color:#fbbf24; font-size:14px; font-weight:800; letter-spacing: 1px;">PENDING DUE</span><span style="color:#fbbf24; font-size:20px; font-weight:900;">${formatCurrency(tx.pendingAmount)}</span></div>` : '';
+            let pendingDetails = isPending ? `<div style="margin-top: 12px; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;"><span style="color:#fbbf24; font-size:14px; font-weight:800; letter-spacing: 1px;">PENDING DUE</span><span style="color:#fbbf24; font-size:19px; font-weight:900;">${formatCurrency(tx.pendingAmount)}</span></div>` : '';
             
             html += `
-              <div style="width: calc(50% - 12px); background: #262626; border: 2px solid ${cardBorder}; box-shadow: ${cardShadow}; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box;">
+              <div style="width: calc(50% - 10px); background: #262626; border: 2px solid ${cardBorder}; box-shadow: ${cardShadow}; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box;">
                 
-                <div style="margin-bottom: 20px;">
-                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <div style="margin-bottom: 16px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                     <div style="display: flex; align-items: center; gap: 10px;">
                       <span style="background: #38383A; padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 15px; color: #F5F5F7;">#${idx + 1}</span>
                       <span style="font-size: 17px; color: #A1A1A6; font-weight: 700;">${tx.invoiceNo}</span>
@@ -1776,14 +1889,14 @@
                     </div>
                     <span style="font-size: 16px; color: #A1A1A6; font-weight: 600;">${tx.time}</span>
                   </div>
-                  <div style="font-size: 26px; font-weight: 800; color: #F5F5F7; margin-bottom: 10px; line-height: 1.3; word-wrap: break-word;">${tx.customerName}</div>
-                  <div style="font-size: 18px; color: #A1A1A6; font-weight: 500; line-height: 1.5; word-wrap: break-word;">${tx.reason}</div>
+                  <div style="font-size: 24px; font-weight: 800; color: #F5F5F7; margin-bottom: 8px; line-height: 1.3; word-wrap: break-word;">${tx.customerName}</div>
+                  <div style="font-size: 17px; color: #A1A1A6; font-weight: 500; line-height: 1.45; word-wrap: break-word;">${tx.reason}</div>
                 </div>
 
-                <div style="border-top: 1px dashed #38383A; padding-top: 20px; margin-top: auto;">
+                <div style="border-top: 1px dashed #38383A; padding-top: 16px; margin-top: auto;">
                   <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div style="display: inline-block; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; ${tx.mode === 'Cash' ? 'background: rgba(43, 166, 64, 0.15); color: #2ba640;' : tx.mode === 'Online' ? 'background: rgba(62, 166, 255, 0.15); color: #3ea6ff;' : 'background: rgba(242, 153, 0, 0.15); color: #f29900;'}">${tx.mode}</div>
-                    <div style="font-size: 30px; font-weight: 800; color: #F5F5F7;">${formatCurrency(tx.totalAmount)}</div>
+                    <div style="display: inline-block; padding: 7px 14px; border-radius: 8px; font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; ${tx.mode === 'Cash' ? 'background: rgba(43, 166, 64, 0.15); color: #2ba640;' : tx.mode === 'Online' ? 'background: rgba(62, 166, 255, 0.15); color: #3ea6ff;' : 'background: rgba(242, 153, 0, 0.15); color: #f29900;'}">${tx.mode}</div>
+                    <div style="font-size: 28px; font-weight: 800; color: #F5F5F7;">${formatCurrency(tx.totalAmount)}</div>
                   </div>
                   ${splitDetails}
                   ${pendingDetails}
@@ -1795,53 +1908,53 @@
           
           html += `</div>`; 
         } else {
-          html += `<div style="text-align:center; padding: 40px; font-size: 24px; color: #A1A1A6; font-weight: 600;">No entries recorded for this date.</div>`;
+          html += `<div style="text-align:center; padding: 32px; font-size: 22px; color: #A1A1A6; font-weight: 600;">No entries recorded for this date.</div>`;
         }
 
         html += `
-          <div style="text-align: center; margin-top: 40px; font-size: 18px; color: #A1A1A6; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">
-            — Total Entries: ${entries.length} —
+          <div style="text-align: center; margin-top: 22px; font-size: 16px; color: #A1A1A6; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;">
+            ${entries.length} ${entries.length === 1 ? 'Entry' : 'Entries'}
           </div>
         `;
 
-        // === SEPARATE EXPENSE SECTION IN IMAGE REPORT (ONLY IF EXPENSES EXIST) ===
+        // === SEPARATE EXPENSE SECTION & BOTTOM GROSS SUMMARY IN IMAGE REPORT (ONLY IF EXPENSES EXIST) ===
         if (expenses.length > 0) {
           html += `
-            <div style="margin-top: 56px; padding-top: 44px; border-top: 2px dashed #38383A;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; background: #1E1E1E; border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 16px; padding: 24px 32px; box-shadow: 0 10px 25px rgba(0,0,0,0.4);">
+            <div style="margin-top: 30px; padding-top: 28px; border-top: 2px dashed #38383A;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; background: #1E1E1E; border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 16px; padding: 20px 28px; box-shadow: 0 10px 25px rgba(0,0,0,0.4);">
                 <div style="display: flex; align-items: center; gap: 14px;">
-                  <div style="width: 10px; height: 34px; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); border-radius: 5px;"></div>
-                  <span style="font-size: 28px; font-weight: 900; color: #ef4444; letter-spacing: 1px; text-transform: uppercase;">Daily Expenses</span>
+                  <div style="width: 8px; height: 30px; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); border-radius: 4px;"></div>
+                  <span style="font-size: 26px; font-weight: 900; color: #ef4444; letter-spacing: 1px; text-transform: uppercase;">Daily Expenses</span>
                 </div>
                 <div style="text-align: right;">
                   <div style="font-size: 13px; color: #A1A1A6; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 4px;">Total Expense</div>
-                  <div style="font-size: 32px; font-weight: 900; color: #ef4444;">-${formatCurrency(totalExpense)}</div>
+                  <div style="font-size: 30px; font-weight: 900; color: #ef4444;">-${formatCurrency(totalExpense)}</div>
                 </div>
               </div>
 
-              <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch;">
+              <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch;">
           `;
 
           expenses.forEach((ex, idx) => {
             const expenseBadgeHTML = `<span style="display: inline-flex; align-items: center; gap: 4px; background: rgba(239,68,68,0.15); color: #ef4444; padding: 4px 8px; border-radius: 6px; font-weight: 800; font-size: 12px; letter-spacing: 0.5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="8" y1="12" x2="16" y2="12"></line></svg> EXPENSE</span>`;
 
             html += `
-              <div style="width: calc(50% - 12px); background: #262626; border: 2px solid #ef4444; box-shadow: 0 0 15px rgba(239, 68, 68, 0.2), inset 0 0 10px rgba(239, 68, 68, 0.05); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box;">
-                <div style="margin-bottom: 20px;">
-                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+              <div style="width: calc(50% - 10px); background: #262626; border: 2px solid #ef4444; box-shadow: 0 0 15px rgba(239, 68, 68, 0.2), inset 0 0 10px rgba(239, 68, 68, 0.05); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box;">
+                <div style="margin-bottom: 16px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                     <div style="display: flex; align-items: center; gap: 10px;">
                       <span style="background: #38383A; padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 15px; color: #F5F5F7;">#${idx + 1}</span>
                       ${expenseBadgeHTML}
                     </div>
                     <span style="font-size: 16px; color: #A1A1A6; font-weight: 600;">${ex.time || ''}</span>
                   </div>
-                  <div style="font-size: 24px; font-weight: 800; color: #F5F5F7; line-height: 1.35; word-wrap: break-word;">${ex.reason}</div>
+                  <div style="font-size: 22px; font-weight: 800; color: #F5F5F7; line-height: 1.35; word-wrap: break-word;">${ex.reason}</div>
                 </div>
 
-                <div style="border-top: 1px dashed #38383A; padding-top: 20px; margin-top: auto;">
+                <div style="border-top: 1px dashed #38383A; padding-top: 16px; margin-top: auto;">
                   <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div style="display: inline-block; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; ${ex.mode === 'Cash' ? 'background: rgba(43, 166, 64, 0.15); color: #2ba640;' : 'background: rgba(62, 166, 255, 0.15); color: #3ea6ff;'}">${ex.mode}</div>
-                    <div style="font-size: 30px; font-weight: 800; color: #ef4444;">-${formatCurrency(ex.totalAmount)}</div>
+                    <div style="display: inline-block; padding: 7px 14px; border-radius: 8px; font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; ${ex.mode === 'Cash' ? 'background: rgba(43, 166, 64, 0.15); color: #2ba640;' : 'background: rgba(62, 166, 255, 0.15); color: #3ea6ff;'}">${ex.mode}</div>
+                    <div style="font-size: 28px; font-weight: 800; color: #ef4444;">-${formatCurrency(ex.totalAmount)}</div>
                   </div>
                 </div>
               </div>
@@ -1850,8 +1963,29 @@
 
           html += `
               </div>
-              <div style="text-align: center; margin-top: 40px; font-size: 18px; color: #A1A1A6; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">
-                — Total Expenses: ${expenses.length} —
+              <div style="text-align: center; margin-top: 22px; font-size: 16px; color: #A1A1A6; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;">
+                ${expenses.length} ${expenses.length === 1 ? 'Expense' : 'Expenses'}
+              </div>
+            </div>
+
+            <div style="margin-top: 30px; padding-top: 26px; border-top: 2px dashed #38383A;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <span style="font-size: 18px; font-weight: 800; color: #A1A1A6; text-transform: uppercase; letter-spacing: 1.5px;">Gross Sales</span>
+                <span style="font-size: 14px; font-weight: 700; color: #A1A1A6; background: #262626; border: 1px solid #38383A; padding: 6px 14px; border-radius: 8px; text-transform: uppercase; letter-spacing: 1px;">Before Expenses</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; background: #1E1E1E; border: 1px solid #38383A; border-top: 4px solid #64748b; border-radius: 18px; padding: 28px 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.4);">
+                <div style="flex: 1; text-align: center; border-right: 1px solid #38383A;">
+                  <div style="font-size: 14px; color: #A1A1A6; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px;">Gross Cash</div>
+                  <div style="font-size: 34px; font-weight: 800; color: #2ba640; word-break: break-all;">${formatCurrency(grossCash)}</div>
+                </div>
+                <div style="flex: 1; text-align: center; border-right: 1px solid #38383A;">
+                  <div style="font-size: 14px; color: #A1A1A6; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px;">Gross Online</div>
+                  <div style="font-size: 34px; font-weight: 800; color: #3ea6ff; word-break: break-all;">${formatCurrency(grossOnline)}</div>
+                </div>
+                <div style="flex: 1; text-align: center;">
+                  <div style="font-size: 14px; color: #A1A1A6; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px;">Gross Total</div>
+                  <div style="font-size: 34px; font-weight: 800; color: #10b981; word-break: break-all;">${formatCurrency(grossTotalSales)}</div>
+                </div>
               </div>
             </div>
           `;
@@ -1863,13 +1997,28 @@
         // Pause allows browser to completely render the off-screen layout
         await new Promise(r => setTimeout(r, 600));
 
-        // 4. Capture using Explicit Window Context
+        // 4. Smart Dynamic Scale to prevent mobile browser canvas memory limits on 25-30+ entries
+        const totalHeight = Math.ceil(captureContainer.scrollHeight);
+        let renderScale = 2;
+        if (totalHeight > 10000) {
+          renderScale = 1;
+        } else if (totalHeight > 7000) {
+          renderScale = 1.2;
+        } else if (totalHeight > 4000) {
+          renderScale = 1.5;
+        }
+
+        // Capture using Explicit Window Context & Anti-Clipping Dimensions
         const canvas = await window.html2canvas(captureContainer, {
-          scale: 2,
+          scale: renderScale,
           useCORS: true,
           backgroundColor: '#121212',
+          width: 1080,
+          height: totalHeight,
           windowWidth: 1080,
-          windowHeight: captureContainer.scrollHeight,
+          windowHeight: totalHeight,
+          scrollX: 0,
+          scrollY: 0,
           logging: false
         });
 
