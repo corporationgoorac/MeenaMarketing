@@ -22,6 +22,9 @@
       --primary: #10b981;
       --primary-dark: #059669;
       --primary-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      --expense-color: #ef4444;
+      --expense-dark: #dc2626;
+      --expense-gradient: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
       --cash-color: #2ba640;
       --online-color: #3ea6ff;
       --split-color: #f29900;
@@ -46,6 +49,9 @@
         --primary: #10b981;
         --primary-dark: #059669;
         --primary-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        --expense-color: #ef4444;
+        --expense-dark: #dc2626;
+        --expense-gradient: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
         --cash-color: #2ba640;
         --online-color: #3ea6ff;
         --split-color: #f29900;
@@ -81,7 +87,7 @@
       font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
       margin: 0;
       padding: 0;
-      padding-bottom: 90px;
+      padding-bottom: 110px;
       transition: background-color 0.3s ease, color 0.3s ease;
       -webkit-tap-highlight-color: transparent;
       min-height: 100vh;
@@ -297,6 +303,7 @@
     .text-cash { color: var(--cash-color); }
     .text-online { color: var(--online-color); }
     .text-total { color: var(--primary); }
+    .text-expense { color: var(--expense-color); }
 
     /* === HISTORY LIST === */
     .section-title {
@@ -307,6 +314,29 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* === EXPENSE SECTION === */
+    .expense-section {
+      margin-top: 40px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      display: none; /* Hidden automatically if no expenses exist */
+    }
+
+    .expense-total-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--expense-color);
+      font-weight: 800;
+      background: rgba(239, 68, 68, 0.12);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      white-space: nowrap;
     }
 
     .history-card {
@@ -343,6 +373,11 @@
       box-shadow: 0 0 12px rgba(168, 85, 247, 0.2) !important;
     }
 
+    .expense-card {
+      border: 2px solid var(--expense-color) !important;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.22) !important;
+    }
+
     .hc-top {
       display: flex;
       justify-content: space-between;
@@ -356,10 +391,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
     }
 
-    .hc-customer { font-weight: 700; font-size: 18px; color: var(--text-main); } /* Slightly bigger text */
-    .hc-amount { font-weight: 800; font-size: 22px; } /* Slightly bigger text */
+    .hc-customer { font-weight: 700; font-size: 18px; color: var(--text-main); word-break: break-word; } /* Slightly bigger text */
+    .hc-amount { font-weight: 800; font-size: 22px; white-space: nowrap; } /* Slightly bigger text */
     
     .hc-bottom {
       display: flex;
@@ -423,6 +459,20 @@
     .fab:active { 
       transform: scale(0.90); 
       box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+    }
+
+    /* === BOTTOM-LEFT EXPENSE FLOATING ACTION BUTTON === */
+    .fab-expense {
+      right: auto;
+      left: 32px;
+      background: var(--expense-gradient);
+      box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+      font-size: 40px;
+      line-height: 1;
+    }
+    .fab-expense:active {
+      transform: scale(0.90);
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
     }
 
     /* === SLIDE-IN MODAL === */
@@ -568,6 +618,11 @@
       background: var(--card-bg);
     }
 
+    #expenseModal input:focus, #expenseModal select:focus {
+      border-color: var(--expense-color);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+    }
+
     .input-row { display: flex; gap: 14px; }
 
     /* === TOGGLE SWITCH === */
@@ -652,6 +707,15 @@
       box-shadow: none;
     }
 
+    .btn-save-expense {
+      background: var(--expense-gradient);
+      box-shadow: 0 6px 15px rgba(239, 68, 68, 0.3);
+    }
+    .btn-save-expense:active {
+      transform: scale(0.97);
+      background: var(--expense-dark);
+    }
+
     .btn-report {
       background: var(--primary-gradient);
       color: white;
@@ -673,7 +737,7 @@
         max-width: 1200px;
         padding: 40px 24px;
       }
-      #historyList {
+      #historyList, #expenseList {
         display: flex;
         flex-wrap: wrap;
         gap: 20px;
@@ -685,7 +749,8 @@
         box-sizing: border-box;
       }
       /* Keep the summary text full width at the bottom */
-      #historyList > div:last-child {
+      #historyList > div:last-child,
+      #expenseList > div:last-child {
         flex: 1 1 100%;
         margin-top: 10px;
       }
@@ -771,8 +836,18 @@
       <div class="skeleton skeleton-card"></div>
       <div class="skeleton skeleton-card"></div>
     </div>
+
+    <!-- === SEPARATE EXPENSE SECTION (SHOWN ONLY WHEN EXPENSES EXIST) === -->
+    <div id="expenseSection" class="expense-section">
+      <div class="section-title">
+        <span id="expenseTitleText" style="color: var(--expense-color);">Today's Expenses</span>
+        <span id="totalExpenseView" class="expense-total-pill"></span>
+      </div>
+      <div id="expenseList"></div>
+    </div>
   </div>
 
+  <div class="fab fab-expense" id="expenseFabBtn">&minus;</div>
   <div class="fab" id="fabBtn">+</div>
 
   <div class="modal-overlay" id="modalOverlay"></div>
@@ -858,6 +933,39 @@
     </div>
   </div>
 
+  <!-- === NEW: EXPENSE / LENDING MODAL === -->
+  <div class="modal-overlay" id="expenseModalOverlay"></div>
+  <div class="modal" id="expenseModal">
+    <div class="modal-header">
+      <span style="color: var(--expense-color);">Add Expense</span>
+      <button class="close-btn" id="closeExpenseModalBtn">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <form id="expenseForm">
+        <div class="form-group">
+          <label>Expense Amount (₹)</label>
+          <input type="number" id="expenseAmount" placeholder="0" step="any" min="0.01" required>
+        </div>
+
+        <div class="form-group">
+          <label>Reason / Lending Details</label>
+          <input type="text" id="expenseReason" placeholder="e.g. Tea, Transport, Lending" required autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label>Deduct From</label>
+          <select id="expenseMode">
+            <option value="Cash">Cash</option>
+            <option value="Online">Online</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-save btn-save-expense" id="saveExpenseBtn">Save Expense</button>
+      </form>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="deleteModalOverlay"></div>
   <div class="mini-modal" id="deleteModal">
     <h3 style="margin-top: 0; margin-bottom: 8px; font-size: 20px; font-weight: 800;">Delete Entry</h3>
@@ -868,7 +976,7 @@
   <div class="modal-overlay" id="detailModalOverlay"></div>
   <div class="mini-modal" id="detailModal">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px;">
-      <h3 style="margin: 0; font-size: 20px; font-weight: 800;">Entry Details</h3>
+      <h3 id="detailModalTitle" style="margin: 0; font-size: 20px; font-weight: 800;">Entry Details</h3>
       <button class="close-btn" style="width: 32px; height: 32px; font-size: 22px;" onclick="history.back()">&times;</button>
     </div>
     <div id="detailContent">
@@ -1032,11 +1140,22 @@
 
     // === UI ELEMENTS ===
     const fabBtn = document.getElementById('fabBtn');
+    const expenseFabBtn = document.getElementById('expenseFabBtn');
     const entryModal = document.getElementById('entryModal');
     const modalOverlay = document.getElementById('modalOverlay');
     const closeModalBtn = document.getElementById('closeModalBtn');
     const entryForm = document.getElementById('entryForm');
     const historyList = document.getElementById('historyList');
+
+    // === EXPENSE UI ELEMENTS ===
+    const expenseSection = document.getElementById('expenseSection');
+    const expenseTitleText = document.getElementById('expenseTitleText');
+    const totalExpenseView = document.getElementById('totalExpenseView');
+    const expenseListEl = document.getElementById('expenseList');
+    const expenseModal = document.getElementById('expenseModal');
+    const expenseModalOverlay = document.getElementById('expenseModalOverlay');
+    const closeExpenseModalBtn = document.getElementById('closeExpenseModalBtn');
+    const expenseForm = document.getElementById('expenseForm');
 
     const deleteModal = document.getElementById('deleteModal');
     const deleteModalOverlay = document.getElementById('deleteModalOverlay');
@@ -1045,6 +1164,7 @@
 
     const detailModal = document.getElementById('detailModal');
     const detailModalOverlay = document.getElementById('detailModalOverlay');
+    const detailModalTitle = document.getElementById('detailModalTitle');
 
     const reportModal = document.getElementById('reportModal');
     const reportModalOverlay = document.getElementById('reportModalOverlay');
@@ -1087,6 +1207,20 @@
       togglePendingField(); // Reset pending field
     }
 
+    // === EXPENSE MODAL LOGIC ===
+    function openExpenseModal() {
+      expenseModal.classList.add('open');
+      expenseModalOverlay.classList.add('open');
+      history.pushState({ expenseModalOpen: true }, '', '#new-expense');
+      setTimeout(() => document.getElementById('expenseAmount').focus(), 350);
+    }
+
+    function closeExpenseModal() {
+      expenseModal.classList.remove('open');
+      expenseModalOverlay.classList.remove('open');
+      expenseForm.reset();
+    }
+
     // === REPORT MODAL LOGIC ===
     openReportModalBtn.addEventListener('click', () => {
       reportDateInput.value = dateFilter.value; // Sync with main view
@@ -1121,47 +1255,65 @@
       const tx = window.currentTransactions[id];
       if (!tx) return;
 
-      let splitHTML = '';
-      if (tx.mode === 'Split') {
-        splitHTML = `
-          <div class="detail-row"><span class="detail-label">Cash Split:</span> <span class="detail-value text-cash">${formatCurrency(tx.cashAmount)}</span></div>
-          <div class="detail-row"><span class="detail-label">Online Split:</span> <span class="detail-value text-online">${formatCurrency(tx.onlineAmount)}</span></div>
-        `;
-      }
+      const isExpense = tx.isExpense === true || tx.type === 'expense';
 
-      let pendingHTML = '';
-      if (tx.isPending) {
-        pendingHTML = `
-          <div class="detail-row">
-            <span class="detail-label" style="color: var(--pending-color); font-weight: 800;">Pending Due:</span> 
-            <span class="detail-value" style="color: var(--pending-color); font-size: 18px;">${formatCurrency(tx.pendingAmount)}</span>
+      if (isExpense) {
+        detailModalTitle.innerText = 'Expense Details';
+        const modeColorClass = tx.mode === 'Cash' ? 'text-cash' : 'text-online';
+        document.getElementById('detailContent').innerHTML = `
+          <div class="detail-row"><span class="detail-label">Type:</span> <span class="detail-value text-expense" style="font-weight: 800;">Expense / Lending</span></div>
+          <div class="detail-row"><span class="detail-label">Reason:</span> <span class="detail-value">${tx.reason || 'N/A'}</span></div>
+          <div class="detail-row"><span class="detail-label">Time:</span> <span class="detail-value">${tx.time || 'N/A'}</span></div>
+          <div class="detail-row"><span class="detail-label">Deducted From:</span> <span class="detail-value ${modeColorClass}">${tx.mode || 'N/A'}</span></div>
+          <div class="detail-row" style="margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border);">
+            <span class="detail-label" style="font-weight: 800;">Expense Amount:</span> 
+            <span class="detail-value text-expense" style="font-size: 20px;">-${formatCurrency(tx.totalAmount)}</span>
           </div>
         `;
-      }
+      } else {
+        detailModalTitle.innerText = 'Entry Details';
+        let splitHTML = '';
+        if (tx.mode === 'Split') {
+          splitHTML = `
+            <div class="detail-row"><span class="detail-label">Cash Split:</span> <span class="detail-value text-cash">${formatCurrency(tx.cashAmount)}</span></div>
+            <div class="detail-row"><span class="detail-label">Online Split:</span> <span class="detail-value text-online">${formatCurrency(tx.onlineAmount)}</span></div>
+          `;
+        }
 
-      let statusDisplay = `<span class="detail-value" style="color: var(--primary); font-weight: 800;">Cleared</span>`;
-      if (tx.isOldBalance) {
-        statusDisplay = `<span class="detail-value" style="color: #a855f7; font-weight: 800;">Old Balance</span>`;
-      } else if (tx.isPending) {
-        statusDisplay = `<span class="detail-value" style="color: var(--pending-color); font-weight: 800;">Pending</span>`;
-      }
+        let pendingHTML = '';
+        if (tx.isPending) {
+          pendingHTML = `
+            <div class="detail-row">
+              <span class="detail-label" style="color: var(--pending-color); font-weight: 800;">Pending Due:</span> 
+              <span class="detail-value" style="color: var(--pending-color); font-size: 18px;">${formatCurrency(tx.pendingAmount)}</span>
+            </div>
+          `;
+        }
 
-      document.getElementById('detailContent').innerHTML = `
-        <div class="detail-row"><span class="detail-label">Invoice No:</span> <span class="detail-value">${tx.invoiceNo || 'N/A'}</span></div>
-        <div class="detail-row"><span class="detail-label">Customer:</span> <span class="detail-value">${tx.customerName || 'N/A'}</span></div>
-        <div class="detail-row"><span class="detail-label">Reason:</span> <span class="detail-value">${tx.reason || 'N/A'}</span></div>
-        <div class="detail-row"><span class="detail-label">Time:</span> <span class="detail-value">${tx.time || 'N/A'}</span></div>
-        <div class="detail-row"><span class="detail-label">Mode:</span> <span class="detail-value">${tx.mode || 'N/A'}</span></div>
-        <div class="detail-row" style="margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border);">
-          <span class="detail-label">Status:</span> ${statusDisplay}
-        </div>
-        ${splitHTML}
-        <div class="detail-row" style="margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border);">
-          <span class="detail-label" style="font-weight: 800;">Total Amount:</span> 
-          <span class="detail-value" style="font-size: 20px;">${formatCurrency(tx.totalAmount)}</span>
-        </div>
-        ${pendingHTML}
-      `;
+        let statusDisplay = `<span class="detail-value" style="color: var(--primary); font-weight: 800;">Cleared</span>`;
+        if (tx.isOldBalance) {
+          statusDisplay = `<span class="detail-value" style="color: #a855f7; font-weight: 800;">Old Balance</span>`;
+        } else if (tx.isPending) {
+          statusDisplay = `<span class="detail-value" style="color: var(--pending-color); font-weight: 800;">Pending</span>`;
+        }
+
+        document.getElementById('detailContent').innerHTML = `
+          <div class="detail-row"><span class="detail-label">Invoice No:</span> <span class="detail-value">${tx.invoiceNo || 'N/A'}</span></div>
+          <div class="detail-row"><span class="detail-label">Customer:</span> <span class="detail-value">${tx.customerName || 'N/A'}</span></div>
+          <div class="detail-row"><span class="detail-label">Reason:</span> <span class="detail-value">${tx.reason || 'N/A'}</span></div>
+          <div class="detail-row"><span class="detail-label">Time:</span> <span class="detail-value">${tx.time || 'N/A'}</span></div>
+          <div class="detail-row"><span class="detail-label">Mode:</span> <span class="detail-value">${tx.mode || 'N/A'}</span></div>
+          <div class="detail-row" style="margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border);">
+            <span class="detail-label">Status:</span> ${statusDisplay}
+          </div>
+          ${splitHTML}
+          <div class="detail-row" style="margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border);">
+            <span class="detail-label" style="font-weight: 800;">Total Amount:</span> 
+            <span class="detail-value" style="font-size: 20px;">${formatCurrency(tx.totalAmount)}</span>
+          </div>
+          ${pendingHTML}
+        `;
+      }
 
       detailModal.classList.add('open');
       detailModalOverlay.classList.add('open');
@@ -1195,6 +1347,7 @@
     // === POPSTATE LISTENER FOR BACK BUTTON SUPPORT ON ALL POPUPS ===
     window.addEventListener('popstate', (e) => {
       if (entryModal.classList.contains('open')) closeModal();
+      if (expenseModal.classList.contains('open')) closeExpenseModal();
       if (deleteModal.classList.contains('open')) closeDeleteModal();
       if (detailModal.classList.contains('open')) closeDetailModal();
       if (alertModal.classList.contains('open')) closeAlertModal();
@@ -1202,8 +1355,11 @@
     });
 
     fabBtn.addEventListener('click', openModal);
+    expenseFabBtn.addEventListener('click', openExpenseModal);
     closeModalBtn.addEventListener('click', () => history.back()); 
+    closeExpenseModalBtn.addEventListener('click', () => history.back());
     modalOverlay.addEventListener('click', () => history.back());
+    expenseModalOverlay.addEventListener('click', () => history.back());
     deleteModalOverlay.addEventListener('click', () => history.back());
     detailModalOverlay.addEventListener('click', () => history.back());
     alertModalOverlay.addEventListener('click', () => history.back());
@@ -1256,6 +1412,7 @@
       const formattedDate = new Date(targetDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
       
       document.getElementById('titleText').innerText = isToday ? "Today's Entries" : "Past Entries";
+      expenseTitleText.innerText = isToday ? "Today's Expenses" : "Past Expenses";
       document.getElementById('dateView').innerText = formattedDate;
 
       if (currentSnapshotUnsubscribe) {
@@ -1266,25 +1423,40 @@
       document.getElementById('totalOnlineView').innerHTML = '<div class="skeleton skeleton-text"></div>';
       document.getElementById('totalSalesView').innerHTML = '<div class="skeleton skeleton-text"></div>';
       historyList.innerHTML = '<div class="skeleton skeleton-card"></div><div class="skeleton skeleton-card"></div><div class="skeleton skeleton-card"></div>';
+      expenseSection.style.display = 'none';
+      expenseListEl.innerHTML = '';
 
       const q = query(transactionsRef, where("dateString", "==", targetDate));
       
       currentSnapshotUnsubscribe = onSnapshot(q, (snapshot) => {
-        // Show FAB only after Firebase confirms connection
+        // Show FABs only after Firebase confirms connection
         fabBtn.style.display = 'flex';
+        expenseFabBtn.style.display = 'flex';
 
         let totalCash = 0;
         let totalOnline = 0;
+        let totalExpense = 0;
         const txList = [];
+        const expenseList = [];
         window.currentTransactions = {};
 
         snapshot.forEach((docSnap) => {
           const data = docSnap.data();
           const txObj = { id: docSnap.id, ...data };
-          txList.push(txObj);
           window.currentTransactions[docSnap.id] = txObj; // Save for modal retrieval
-          totalCash += data.cashAmount || 0;
-          totalOnline += data.onlineAmount || 0;
+
+          const isExpense = data.isExpense === true || data.type === 'expense';
+          if (isExpense) {
+            expenseList.push(txObj);
+            const expAmt = data.totalAmount || ((data.cashAmount || 0) + (data.onlineAmount || 0));
+            totalExpense += expAmt;
+            totalCash -= data.cashAmount || 0;
+            totalOnline -= data.onlineAmount || 0;
+          } else {
+            txList.push(txObj);
+            totalCash += data.cashAmount || 0;
+            totalOnline += data.onlineAmount || 0;
+          }
         });
 
         document.getElementById('totalCashView').innerText = formatCurrency(totalCash);
@@ -1350,6 +1522,55 @@
         } else {
           historyList.innerHTML = `<p style="color: var(--text-muted); text-align: center; margin-top: 48px; font-weight: 600; font-size: 16px;">No entries found for this date.</p>`;
         }
+
+        // === RENDER SEPARATE EXPENSE SECTION ONLY IF EXPENSES EXIST ===
+        if (expenseList.length > 0) {
+          expenseList.sort((a, b) => {
+            const timeA = a.timestamp ? a.timestamp.toMillis() : 0;
+            const timeB = b.timestamp ? b.timestamp.toMillis() : 0;
+            return timeB - timeA;
+          });
+
+          expenseSection.style.display = 'block';
+          totalExpenseView.innerText = `Total: ${formatCurrency(totalExpense)}`;
+
+          expenseListEl.innerHTML = expenseList.map(ex => {
+            const modeClass = (ex.mode || 'Cash').toLowerCase();
+            const expenseBadgeHTML = `<span style="display: inline-flex; align-items: center; gap: 4px; background: rgba(239,68,68,0.15); color: var(--expense-color); padding: 4px 8px; border-radius: 6px; font-weight: 800; font-size: 11px; letter-spacing: 0.5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="8" y1="12" x2="16" y2="12"></line></svg> EXPENSE</span>`;
+
+            return `
+            <div class="history-card expense-card" onclick="openDetailModal('${ex.id}')">
+              <div class="hc-top">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  ${expenseBadgeHTML}
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span>${ex.time || ''}</span>
+                  <button class="trash-btn" onclick="event.stopPropagation(); openDeleteModal('${ex.id}')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="hc-middle">
+                <span class="hc-customer">${ex.reason}</span>
+                <span class="hc-amount text-expense">
+                  -${formatCurrency(ex.totalAmount)}
+                </span>
+              </div>
+              <div class="hc-bottom">
+                <span class="badge bg-${modeClass}">${ex.mode}</span>
+                <span style="color: var(--text-muted); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500;">Deducted from ${ex.mode}</span>
+              </div>
+            </div>
+          `}).join('') + `
+            <div style="text-align: center; margin-top: 28px; padding-top: 20px; font-size: 14px; color: var(--text-muted); font-weight: 700; letter-spacing: 1px; border-top: 1px dashed var(--border); text-transform: uppercase;">
+              — Showing ${expenseList.length} ${expenseList.length === 1 ? 'Expense' : 'Expenses'} —
+            </div>
+          `;
+        } else {
+          expenseSection.style.display = 'none';
+          expenseListEl.innerHTML = '';
+        }
       }, (error) => {
         console.error("Firebase Read Error:", error);
         // === UPDATED: Custom modal instead of alert ===
@@ -1375,18 +1596,31 @@
         const snapshot = await getDocs(q);
         
         let csvContent = "data:text/csv;charset=utf-8,";
-        csvContent += "Date,Time,Invoice No,Customer Name,Reason,Payment Mode,Cash Amount,Online Amount,Total Amount,Status,Pending Amount\n";
+        csvContent += "Date,Time,Type,Invoice No,Customer Name,Reason,Payment Mode,Cash Amount,Online Amount,Total Amount,Status,Pending Amount\n";
 
-        snapshot.forEach(docSnap => {
-          const tx = docSnap.data();
+        const allDocs = [];
+        snapshot.forEach(docSnap => allDocs.push(docSnap.data()));
+        allDocs.sort((a, b) => {
+          const timeA = a.timestamp ? a.timestamp.toMillis() : 0;
+          const timeB = b.timestamp ? b.timestamp.toMillis() : 0;
+          return timeA - timeB;
+        });
+
+        allDocs.forEach(tx => {
+          const isExpense = tx.isExpense === true || tx.type === 'expense';
           const cleanReason = (tx.reason || "").replace(/,/g, " ");
-          const cleanCustomer = (tx.customerName || "").replace(/,/g, " ");
-          const status = tx.isOldBalance ? "Old Balance" : (tx.isPending ? "Pending" : "Cleared");
-          const pendingAmt = tx.isPending ? (tx.pendingAmount || 0) : 0;
+          const cleanCustomer = isExpense ? "-" : (tx.customerName || "").replace(/,/g, " ");
+          const invNo = isExpense ? "-" : (tx.invoiceNo || "");
+          const typeLabel = isExpense ? "Expense" : "Sale";
+          const cashVal = isExpense ? -(tx.cashAmount || 0) : (tx.cashAmount || 0);
+          const onlineVal = isExpense ? -(tx.onlineAmount || 0) : (tx.onlineAmount || 0);
+          const totalVal = isExpense ? -(tx.totalAmount || 0) : (tx.totalAmount || 0);
+          const status = isExpense ? "Expense" : (tx.isOldBalance ? "Old Balance" : (tx.isPending ? "Pending" : "Cleared"));
+          const pendingAmt = (!isExpense && tx.isPending) ? (tx.pendingAmount || 0) : 0;
           
           const row = [
-            tx.dateString, tx.time, tx.invoiceNo, cleanCustomer, cleanReason, 
-            tx.mode, tx.cashAmount || 0, tx.onlineAmount || 0, tx.totalAmount, 
+            tx.dateString, tx.time || "", typeLabel, invNo, cleanCustomer, cleanReason, 
+            tx.mode, cashVal, onlineVal, totalVal, 
             status, pendingAmt
           ];
           csvContent += row.join(",") + "\n";
@@ -1432,17 +1666,33 @@
         // 2. Fetch Data
         const q = query(transactionsRef, where("dateString", "==", selectedDate));
         const snapshot = await getDocs(q);
-        let totalCash = 0, totalOnline = 0;
+        let totalCash = 0, totalOnline = 0, totalExpense = 0;
         let entries = [];
+        let expenses = [];
         
         snapshot.forEach(docSnap => {
           const tx = docSnap.data();
-          totalCash += tx.cashAmount || 0;
-          totalOnline += tx.onlineAmount || 0;
-          entries.push(tx);
+          const isExpense = tx.isExpense === true || tx.type === 'expense';
+          if (isExpense) {
+            const expAmt = tx.totalAmount || ((tx.cashAmount || 0) + (tx.onlineAmount || 0));
+            totalExpense += expAmt;
+            totalCash -= tx.cashAmount || 0;
+            totalOnline -= tx.onlineAmount || 0;
+            expenses.push(tx);
+          } else {
+            totalCash += tx.cashAmount || 0;
+            totalOnline += tx.onlineAmount || 0;
+            entries.push(tx);
+          }
         });
 
         entries.sort((a, b) => {
+          const timeA = a.timestamp ? a.timestamp.toMillis() : 0;
+          const timeB = b.timestamp ? b.timestamp.toMillis() : 0;
+          return timeA - timeB; // Ascending for image report
+        });
+
+        expenses.sort((a, b) => {
           const timeA = a.timestamp ? a.timestamp.toMillis() : 0;
           const timeB = b.timestamp ? b.timestamp.toMillis() : 0;
           return timeA - timeB; // Ascending for image report
@@ -1549,10 +1799,63 @@
         }
 
         html += `
-          <div style="text-align: center; margin-top: 50px; font-size: 18px; color: #A1A1A6; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">
+          <div style="text-align: center; margin-top: 40px; font-size: 18px; color: #A1A1A6; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">
             — Total Entries: ${entries.length} —
           </div>
         `;
+
+        // === SEPARATE EXPENSE SECTION IN IMAGE REPORT (ONLY IF EXPENSES EXIST) ===
+        if (expenses.length > 0) {
+          html += `
+            <div style="margin-top: 56px; padding-top: 44px; border-top: 2px dashed #38383A;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; background: #1E1E1E; border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 16px; padding: 24px 32px; box-shadow: 0 10px 25px rgba(0,0,0,0.4);">
+                <div style="display: flex; align-items: center; gap: 14px;">
+                  <div style="width: 10px; height: 34px; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); border-radius: 5px;"></div>
+                  <span style="font-size: 28px; font-weight: 900; color: #ef4444; letter-spacing: 1px; text-transform: uppercase;">Daily Expenses</span>
+                </div>
+                <div style="text-align: right;">
+                  <div style="font-size: 13px; color: #A1A1A6; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 4px;">Total Expense</div>
+                  <div style="font-size: 32px; font-weight: 900; color: #ef4444;">-${formatCurrency(totalExpense)}</div>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch;">
+          `;
+
+          expenses.forEach((ex, idx) => {
+            const expenseBadgeHTML = `<span style="display: inline-flex; align-items: center; gap: 4px; background: rgba(239,68,68,0.15); color: #ef4444; padding: 4px 8px; border-radius: 6px; font-weight: 800; font-size: 12px; letter-spacing: 0.5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="8" y1="12" x2="16" y2="12"></line></svg> EXPENSE</span>`;
+
+            html += `
+              <div style="width: calc(50% - 12px); background: #262626; border: 2px solid #ef4444; box-shadow: 0 0 15px rgba(239, 68, 68, 0.2), inset 0 0 10px rgba(239, 68, 68, 0.05); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box;">
+                <div style="margin-bottom: 20px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                      <span style="background: #38383A; padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 15px; color: #F5F5F7;">#${idx + 1}</span>
+                      ${expenseBadgeHTML}
+                    </div>
+                    <span style="font-size: 16px; color: #A1A1A6; font-weight: 600;">${ex.time || ''}</span>
+                  </div>
+                  <div style="font-size: 24px; font-weight: 800; color: #F5F5F7; line-height: 1.35; word-wrap: break-word;">${ex.reason}</div>
+                </div>
+
+                <div style="border-top: 1px dashed #38383A; padding-top: 20px; margin-top: auto;">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: inline-block; padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; ${ex.mode === 'Cash' ? 'background: rgba(43, 166, 64, 0.15); color: #2ba640;' : 'background: rgba(62, 166, 255, 0.15); color: #3ea6ff;'}">${ex.mode}</div>
+                    <div style="font-size: 30px; font-weight: 800; color: #ef4444;">-${formatCurrency(ex.totalAmount)}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+
+          html += `
+              </div>
+              <div style="text-align: center; margin-top: 40px; font-size: 18px; color: #A1A1A6; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">
+                — Total Expenses: ${expenses.length} —
+              </div>
+            </div>
+          `;
+        }
 
         captureContainer.innerHTML = html;
         document.body.appendChild(captureContainer);
@@ -1656,6 +1959,8 @@
       try {
         await addDoc(transactionsRef, {
           dateString: todayDocId, 
+          type: 'sale',
+          isExpense: false,
           invoiceNo: prefix + invNum,
           customerName: customer,
           reason: reason,
@@ -1683,6 +1988,58 @@
       } finally {
         saveBtn.innerText = "Save Entry";
         saveBtn.disabled = false;
+      }
+    });
+
+    // === SAVE EXPENSE ===
+    expenseForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const saveExpenseBtn = document.getElementById('saveExpenseBtn');
+      saveExpenseBtn.innerText = "Saving...";
+      saveExpenseBtn.disabled = true;
+
+      const amt = Number(document.getElementById('expenseAmount').value) || 0;
+      const reason = document.getElementById('expenseReason').value.trim();
+      const mode = document.getElementById('expenseMode').value;
+
+      if (amt <= 0) {
+        saveExpenseBtn.innerText = "Save Expense";
+        saveExpenseBtn.disabled = false;
+        return customAlert("Please enter a valid expense amount greater than 0.");
+      }
+
+      const cashAmt = mode === 'Cash' ? amt : 0;
+      const onlineAmt = mode === 'Online' ? amt : 0;
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+      try {
+        await addDoc(transactionsRef, {
+          dateString: todayDocId,
+          type: 'expense',
+          isExpense: true,
+          reason: reason,
+          mode: mode,
+          cashAmount: cashAmt,
+          onlineAmount: onlineAmt,
+          totalAmount: amt,
+          time: timeStr,
+          timestamp: serverTimestamp()
+        });
+
+        if (dateFilter.value !== todayDocId) {
+          dateFilter.value = todayDocId;
+          fetchLogsForDate(todayDocId);
+        }
+
+        history.back(); // Closes expense modal cleanly
+      } catch (err) {
+        console.error("Firebase Expense Write Error:", err);
+        customAlert("Error saving expense. Please check your Firestore Security Rules.");
+      } finally {
+        saveExpenseBtn.innerText = "Save Expense";
+        saveExpenseBtn.disabled = false;
       }
     });
 
