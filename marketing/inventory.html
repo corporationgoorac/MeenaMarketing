@@ -42,6 +42,39 @@
             -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; -webkit-touch-callout: none;
         }
 
+        /* ADVANCED SELECTION LOCK: Lock everything by default (buttons, icons, labels, chrome) */
+        *, *::before, *::after {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        /* ALLOWLIST: Unlock selection & native Copy/Paste panel ONLY for editable inputs and designated product fields */
+        input:not([readonly]), textarea:not([readonly]), [contenteditable="true"], .copyable-field, .copyable-field * {
+            -webkit-user-select: text !important;
+            -moz-user-select: text !important;
+            -ms-user-select: text !important;
+            user-select: text !important;
+            -webkit-touch-callout: default !important;
+        }
+        input[readonly], select, button, .btn-primary, .btn-secondary, .btn-cancel, .btn-confirm, .big-action-btn, .key-btn {
+            -webkit-user-select: none !important;
+            -moz-user-select: none !important;
+            -ms-user-select: none !important;
+            user-select: none !important;
+            -webkit-touch-callout: none !important;
+        }
+        .copyable-field {
+            pointer-events: auto !important;
+            cursor: text;
+        }
+        ::selection {
+            background: rgba(13, 148, 136, 0.45);
+            color: #ffffff;
+        }
+
         .material-symbols-outlined { display: inline-flex; align-items: center; justify-content: center; }
         .material-symbols-outlined svg { width: 1em; height: 1em; fill: currentColor; transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
 
@@ -121,6 +154,54 @@
         .nav-item:active { transform: scale(0.90); background: rgba(255, 255, 255, 0.15); }
         .nav-item .material-symbols-outlined { font-size: 24px; }
         .nav-item.active { color: var(--warning-color); background: rgba(245, 158, 11, 0.15); }
+
+        /* ADVANCED: Floating Glass Scroll-to-Top Button */
+        .scroll-top-btn {
+            position: fixed;
+            bottom: 86px;
+            right: 20px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(19, 27, 38, 0.78);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(13, 148, 136, 0.4);
+            color: var(--accent-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 999;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 16px rgba(13, 148, 136, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.12);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(18px) scale(0.82);
+            transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+            padding: 0;
+        }
+        .scroll-top-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+        }
+        .scroll-top-btn:hover {
+            background: rgba(13, 148, 136, 0.22);
+            border-color: var(--accent-color);
+            color: #ffffff;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 22px rgba(13, 148, 136, 0.45);
+        }
+        .scroll-top-btn:active {
+            transform: scale(0.90);
+            background: rgba(13, 148, 136, 0.35);
+            color: #ffffff;
+        }
+        .scroll-top-btn .material-symbols-outlined {
+            font-size: 24px;
+            pointer-events: none;
+        }
 
         .modal { position: fixed; top: 0; right: -100%; width: 100%; height: 100%; background-color: var(--bg-color); z-index: 2000; transition: right 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); overflow-y: auto; padding-bottom: 80px; box-sizing: border-box; }
         .modal.active { right: 0; }
@@ -352,21 +433,26 @@
         </div>
     </div>
 
+    <!-- ADVANCED: Floating Glass Scroll-to-Top Button -->
+    <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="Scroll to Top">
+        <span class="material-symbols-outlined">arrow_upward</span>
+    </button>
+
     <div class="bottom-nav">
-        <div class="nav-item" onclick="vibrateApp(50); window.location.href='../billing/bill.html'" title="Create Bill">
+        <div class="nav-item" onclick="vibrateApp(50); window.location.href='../billing/bill.html'" aria-label="Create Bill">
             <span class="material-symbols-outlined">receipt_long</span>
         </div>
-        <div class="nav-item" onclick="vibrateApp(40); filterLowStock()" id="btnLowStock" title="Low Stock Alerts">
+        <div class="nav-item" onclick="vibrateApp(40); filterLowStock()" id="btnLowStock" aria-label="Low Stock Alerts">
             <span class="material-symbols-outlined">warning</span>
         </div>
         <!-- UPGRADED: Restored AI Bot Navigation Link -->
-        <div class="nav-item" onclick="vibrateApp(40); window.location.href='aiBot.html'" title="AI Assistant">
+        <div class="nav-item" onclick="vibrateApp(40); window.location.href='aiBot.html'" aria-label="AI Assistant">
             <span class="material-symbols-outlined">auto_awesome</span>
         </div>
-        <div class="nav-item" onclick="vibrateApp(40); window.location.href='today.html'" title="Today's View">
+        <div class="nav-item" onclick="vibrateApp(40); window.location.href='today.html'" aria-label="Today's View">
             <span class="material-symbols-outlined">calendar_today</span>
         </div>
-        <div class="nav-item" onclick="vibrateApp(40); openModal('modalAddInventory')" title="Add Products">
+        <div class="nav-item" onclick="vibrateApp(40); openModal('modalAddInventory')" aria-label="Add Products">
             <span class="material-symbols-outlined">add_circle</span>
         </div>
     </div>
@@ -527,15 +613,15 @@
         <div class="form-group" style="padding: 20px;">
             
             <div style="background: linear-gradient(135deg, var(--surface-hover), var(--surface-color)); padding: 22px; border-radius: 16px; border: 1px solid var(--input-border); margin-bottom: 20px; box-shadow: var(--shadow-md);">
-                <h3 id="infoName" class="wrap-text" style="margin: 0 0 12px 0; color: white; font-size: 1.4em; font-weight: 700; letter-spacing: -0.5px;"></h3>
+                <h3 id="infoName" class="wrap-text copyable-field" style="margin: 0 0 12px 0; color: white; font-size: 1.4em; font-weight: 700; letter-spacing: -0.5px;"></h3>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
-                    <span id="infoModel" class="wrap-text" style="color: var(--accent-color); font-weight: 600; font-size: 0.85em; background: rgba(13,148,136,0.1); padding: 5px 12px; border-radius: 8px; border: 1px solid rgba(13,148,136,0.2);"></span>
+                    <span id="infoModel" class="wrap-text copyable-field" style="color: var(--accent-color); font-weight: 600; font-size: 0.85em; background: rgba(13,148,136,0.1); padding: 5px 12px; border-radius: 8px; border: 1px solid rgba(13,148,136,0.2);"></span>
                     <span id="infoStockCheckBadge" style="display: none; color: var(--success-color); font-weight: 600; font-size: 0.85em; background: rgba(16,185,129,0.1); padding: 5px 12px; border-radius: 8px; border: 1px solid rgba(16,185,129,0.2); align-items: center; gap: 5px;"><span class="material-symbols-outlined" style="font-size: 16px;">verified</span> <span id="infoStockCheckText"></span></span>
                     <span id="infoPendingCheckBadge" style="display: none; color: var(--warning-color); font-weight: 600; font-size: 0.85em; background: rgba(245,158,11,0.1); padding: 5px 12px; border-radius: 8px; border: 1px solid rgba(245,158,11,0.2); align-items: center; gap: 5px;"><span class="material-symbols-outlined" style="font-size: 16px;">warning</span> Pending Audit</span>
                 </div>
                 <div style="color: white; font-weight: 700; font-size: 1.8em; display: flex; align-items: center; gap: 8px;">
                     <span class="material-symbols-outlined" style="font-size: 28px; color: var(--accent-color);">inventory_2</span> 
-                    <span id="infoCurrentStockText"></span>
+                    <span id="infoCurrentStockText" class="copyable-field"></span>
                 </div>
             </div>
 
@@ -598,11 +684,11 @@
         <div style="position: sticky; top: 62px; background: rgba(11, 15, 20, 0.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 5; border-bottom: 1px solid rgba(255,255,255,0.05); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;">
             <div style="display: flex; flex-direction: column; gap: 4px;">
                 <span style="font-size: 0.75em; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Baseline Stock</span>
-                <span id="nestedBaselineStock" style="font-weight: 700; color: white; font-size: 1.1em;">--</span>
+                <span id="nestedBaselineStock" class="copyable-field" style="font-weight: 700; color: white; font-size: 1.1em;">--</span>
             </div>
             <div style="display: flex; flex-direction: column; gap: 4px; text-align: right;">
                 <span style="font-size: 0.75em; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Current Stock</span>
-                <span id="nestedCurrentStock" style="font-weight: 700; color: var(--accent-color); font-size: 1.1em;">--</span>
+                <span id="nestedCurrentStock" class="copyable-field" style="font-weight: 700; color: var(--accent-color); font-size: 1.1em;">--</span>
             </div>
         </div>
         <div class="form-group" style="padding: 20px;">
@@ -683,10 +769,10 @@
                 <button class="close-modal" onclick="vibrateApp(20); history.back()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);"><span class="material-symbols-outlined">close</span></button>
             </div>
             <div style="text-align: center; margin-bottom: 24px; padding-top: 5px;">
-                <div class="action-modal-title wrap-text" id="actionModalName">Product Name</div>
+                <div class="action-modal-title wrap-text copyable-field" id="actionModalName">Product Name</div>
                 <div style="display: flex; justify-content: center; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
                     <span class="action-modal-type" id="actionModalType">Product Type</span>
-                    <span class="action-modal-model wrap-text" id="actionModalModel">Model ID</span>
+                    <span class="action-modal-model wrap-text copyable-field" id="actionModalModel">Model ID</span>
                 </div>
             </div>
             
@@ -703,7 +789,7 @@
             </div>
             
             <div style="background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.05)); border: 1px solid rgba(255,255,255,0.08); padding: 16px; border-radius: 16px; font-size: 0.9em; color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center; box-shadow: inset 0 2px 10px rgba(0,0,0,0.2);">
-                <div style="display: flex; align-items: center; gap: 8px; font-weight: 500;"><span class="material-symbols-outlined" style="font-size: 20px; color: var(--accent-color);">inventory_2</span> <span style="display:flex; flex-direction:column; align-items:flex-start; line-height:1.2;">Stock <span id="actionModalQty" style="color: white; font-weight: 700; font-size: 1.3em;">0</span></span></div>
+                <div style="display: flex; align-items: center; gap: 8px; font-weight: 500;"><span class="material-symbols-outlined" style="font-size: 20px; color: var(--accent-color);">inventory_2</span> <span style="display:flex; flex-direction:column; align-items:flex-start; line-height:1.2;">Stock <span id="actionModalQty" class="copyable-field" style="color: white; font-weight: 700; font-size: 1.3em;">0</span></span></div>
                 <span id="actionModalMyRate" class="action-modal-myrate">MR: ₹0</span>
             </div>
         </div>
@@ -962,6 +1048,10 @@
 
         // UPGRADED CARD ACTION MODAL
         window.openCardActionModal = function(id) {
+            // Prevent opening modal when user is highlighting/copying product name, model, or quantity on a card
+            const activeSelection = window.getSelection ? window.getSelection().toString().trim() : '';
+            if (activeSelection.length > 0) return;
+
             vibrateApp(25);
             const item = inventoryCache.find(i => i.id === id);
             if (!item) return;
@@ -1997,11 +2087,61 @@
             }
         }
 
-        document.querySelector('.main-scroll-area').addEventListener('scroll', (e) => {
+        const mainScrollArea = document.querySelector('.main-scroll-area');
+        const scrollTopBtn = document.getElementById('scrollTopBtn');
+        let scrollAnimFrameId = null;
+
+        mainScrollArea.addEventListener('scroll', (e) => {
             const element = e.target;
             if (element.scrollHeight - element.scrollTop <= element.clientHeight + 100) {
                 loadInventory(true); 
             }
+
+            // Toggle professional floating scroll-to-top button
+            if (element.scrollTop > 420) {
+                scrollTopBtn.classList.add('visible');
+            } else {
+                scrollTopBtn.classList.remove('visible');
+            }
+        });
+
+        // Cancel smooth scroll-to-top animation immediately if user manually touches or wheels
+        const cancelScrollTopAnimation = () => {
+            if (scrollAnimFrameId !== null) {
+                cancelAnimationFrame(scrollAnimFrameId);
+                scrollAnimFrameId = null;
+            }
+        };
+        mainScrollArea.addEventListener('touchstart', cancelScrollTopAnimation, { passive: true });
+        mainScrollArea.addEventListener('wheel', cancelScrollTopAnimation, { passive: true });
+
+        // Fast, silky eased scroll-to-top animation (snappy even on long infinite-scroll lists)
+        scrollTopBtn.addEventListener('click', () => {
+            vibrateApp(25);
+            cancelScrollTopAnimation();
+
+            const startTop = mainScrollArea.scrollTop;
+            if (startTop <= 0) return;
+
+            const duration = 360; // ms - feels instant with smooth quartic ease-out
+            const startTime = performance.now();
+
+            const animateScroll = (currentTime) => {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+
+                mainScrollArea.scrollTop = startTop * (1 - easeOutQuart);
+
+                if (progress < 1) {
+                    scrollAnimFrameId = requestAnimationFrame(animateScroll);
+                } else {
+                    mainScrollArea.scrollTop = 0;
+                    scrollAnimFrameId = null;
+                }
+            };
+
+            scrollAnimFrameId = requestAnimationFrame(animateScroll);
         });
 
         // UPGRADED CARD RENDER FOR ADMIN
@@ -2035,8 +2175,8 @@
                     <div class="${cardClass}" onclick="openCardActionModal('${item.id}')" style="animation-delay: ${animDelay}s;">
                         ${oosBadge}
                         <div class="inv-info">
-                            <span class="inv-name">${item.name}</span>
-                            <span class="inv-model">${typeLabel}${item.model || 'No Model ID'}</span>
+                            <span class="inv-name copyable-field">${item.name}</span>
+                            <span class="inv-model copyable-field">${typeLabel}${item.model || 'No Model ID'}</span>
                             <span class="inv-price">
                                 <span class="inv-mrp">₹${(item.mrp || 0).toLocaleString()}</span>
                                 ₹${(item.price || 0).toLocaleString()} 
@@ -2045,7 +2185,7 @@
                         </div>
                         <div class="inv-qty ${qtyClass}">
                             <div style="font-size: 0.45em; text-transform: uppercase; color: inherit; letter-spacing: 1px; margin-bottom: 2px; opacity: 0.8;">QTY</div>
-                            ${q === 0 ? '0' : q}
+                            <span class="copyable-field">${q === 0 ? '0' : q}</span>
                         </div>
                     </div>
                 `;
@@ -2080,8 +2220,8 @@
                     <div class="${cardClass}" onclick="openCardActionModal('${item.id}')" style="animation-delay: ${animDelay}s;">
                         ${oosBadge}
                         <div class="inv-info">
-                            <span class="inv-name">${item.name}</span>
-                            <span class="inv-model">${typeLabel}${item.model || 'No Model ID'}</span>
+                            <span class="inv-name copyable-field">${item.name}</span>
+                            <span class="inv-model copyable-field">${typeLabel}${item.model || 'No Model ID'}</span>
                             <span class="inv-price">
                                 <span class="inv-mrp">₹${(item.mrp || 0).toLocaleString()}</span>
                                 ₹${(item.price || 0).toLocaleString()} 
@@ -2090,7 +2230,7 @@
                         </div>
                         <div class="inv-qty ${qtyClass}">
                             <div style="font-size: 0.45em; text-transform: uppercase; color: inherit; letter-spacing: 1px; margin-bottom: 2px; opacity: 0.8;">QTY</div>
-                            ${q === 0 ? '0' : q}
+                            <span class="copyable-field">${q === 0 ? '0' : q}</span>
                         </div>
                     </div>
                 `;
@@ -2347,7 +2487,30 @@
             }
         });
 
-        document.addEventListener('contextmenu', event => event.preventDefault());
+        // ADVANCED ALLOWLIST CONTEXT MENU & SELECTION GUARD
+        function isAllowedCopyTarget(node) {
+            if (!node) return false;
+            const el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+            if (!el) return false;
+            if ((el.tagName === 'INPUT' && !el.readOnly) || (el.tagName === 'TEXTAREA' && !el.readOnly) || el.isContentEditable) {
+                return true;
+            }
+            return Boolean(el.closest('.copyable-field'));
+        }
+
+        document.addEventListener('contextmenu', (event) => {
+            const hasSelection = window.getSelection && window.getSelection().toString().trim().length > 0;
+            if (isAllowedCopyTarget(event.target) || hasSelection) {
+                return; // Allow native Copy / Paste / Cut / Select All panel
+            }
+            event.preventDefault(); // Block ugly browser pop-up on icons, buttons, nav, and UI chrome
+        });
+
+        document.addEventListener('selectstart', (event) => {
+            if (!isAllowedCopyTarget(event.target)) {
+                event.preventDefault();
+            }
+        });
 
         window.addEventListener('load', () => {
             loadInventory();
