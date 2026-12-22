@@ -349,7 +349,177 @@
         .skeleton-line { height: 12px; background: rgba(255,255,255,0.1); border-radius: 6px; margin-bottom: 10px; position: relative; overflow: hidden; }
         .skeleton-line::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; transform: translateX(-100%); background-image: linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,0.05) 20%, rgba(255,255,255,0) 60%); animation: shimmer 2s infinite; }
 
+
+        /* =========================================================
+           UPGRADED: READ-ONLY SUPERMARKET DISCOUNT & SALE RIBBON CSS
+           (Employee View — zero admin controls, zero My Rate shown)
+           ========================================================= */
+        :root {
+            --sale-grad: linear-gradient(135deg, #ef4444, #b91c1c);
+            --sale-text: #ffffff;
+            --sale-bg-soft: rgba(239, 68, 68, 0.14);
+            --sale-border: rgba(239, 68, 68, 0.45);
+            --sale-accent: #fca5a5;
+            --sale-glow: rgba(239, 68, 68, 0.35);
+        }
+
+        .theme-red {
+            --sale-grad: linear-gradient(135deg, #ef4444, #b91c1c);
+            --sale-text: #ffffff;
+            --sale-bg-soft: rgba(239, 68, 68, 0.14);
+            --sale-border: rgba(239, 68, 68, 0.48);
+            --sale-accent: #fca5a5;
+            --sale-glow: rgba(239, 68, 68, 0.35);
+        }
+        .theme-gold {
+            --sale-grad: linear-gradient(135deg, #fbbf24, #d97706);
+            --sale-text: #1a1200;
+            --sale-bg-soft: rgba(245, 158, 11, 0.15);
+            --sale-border: rgba(245, 158, 11, 0.55);
+            --sale-accent: #fcd34d;
+            --sale-glow: rgba(245, 158, 11, 0.35);
+        }
+        .theme-emerald {
+            --sale-grad: linear-gradient(135deg, #10b981, #0f766e);
+            --sale-text: #ffffff;
+            --sale-bg-soft: rgba(16, 185, 129, 0.14);
+            --sale-border: rgba(16, 185, 129, 0.48);
+            --sale-accent: #6ee7b7;
+            --sale-glow: rgba(16, 185, 129, 0.35);
+        }
+        .theme-magenta {
+            --sale-grad: linear-gradient(135deg, #a855f7, #ec4899);
+            --sale-text: #ffffff;
+            --sale-bg-soft: rgba(236, 72, 153, 0.14);
+            --sale-border: rgba(236, 72, 153, 0.48);
+            --sale-accent: #f9a8d4;
+            --sale-glow: rgba(236, 72, 153, 0.35);
+        }
+
+        .inv-card.has-discount {
+            border-color: var(--sale-border);
+            box-shadow: var(--shadow-sm), 0 0 0 1px rgba(255,255,255,0.02);
+        }
+        .inv-card.has-discount:hover, .inv-card.has-discount:active {
+            border-color: var(--sale-accent);
+            box-shadow: var(--shadow-lg), 0 0 18px var(--sale-glow);
+        }
+        .inv-card.has-discount .inv-qty {
+            margin-top: 18px;
+        }
+        .inv-card.has-discount .inv-info {
+            padding-top: 4px;
+        }
+
+        .sale-ribbon {
+            position: absolute;
+            top: 0;
+            right: 0;
+            max-width: 168px;
+            min-width: 78px;
+            padding: 4px 12px;
+            background: var(--sale-grad);
+            color: var(--sale-text);
+            font-size: 0.64em;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.85px;
+            border-bottom-left-radius: 12px;
+            box-shadow: -2px 3px 10px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            white-space: nowrap;
+            z-index: 3;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+        .sale-ribbon.is-centered {
+            justify-content: center;
+        }
+        .sale-ribbon-track {
+            display: inline-block;
+            white-space: nowrap;
+            will-change: transform;
+        }
+        .sale-ribbon-track.is-scrolling {
+            animation: saleRibbonScroll var(--sale-marquee-duration, 8s) linear infinite;
+        }
+
+        .inv-price-discount-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-top: 6px;
+            width: 100%;
+        }
+        .inv-price-top-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+        .inv-mrp-labeled {
+            text-decoration: line-through;
+            font-size: 0.72em;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .inv-increased-price {
+            text-decoration: line-through;
+            font-size: 0.82em;
+            color: #cbd5e1;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+        .inv-off-sticker {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--sale-grad);
+            color: var(--sale-text);
+            font-size: 0.68em;
+            font-weight: 800;
+            letter-spacing: 0.45px;
+            text-transform: uppercase;
+            box-shadow: 0 2px 8px var(--sale-glow);
+            white-space: nowrap;
+            line-height: 1.3;
+        }
+        .inv-price-bottom-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .inv-offer-card {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 10px;
+            background: var(--sale-bg-soft);
+            border: 1px solid var(--sale-border);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 3px 10px rgba(0,0,0,0.2);
+            white-space: nowrap;
+        }
+        .inv-offer-label {
+            font-size: 0.58em;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--sale-accent);
+        }
+        .inv-offer-amount {
+            font-size: 1.08em;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+        }
     </style>
+    <style id="saleMarqueeStyle"></style>
 </head>
 <body>
 
@@ -2095,7 +2265,23 @@
                     }
                 }
 
-                const snap = await getDocs(q);
+                let snap;
+                if (!isLoadMore && !discountSettingsLoaded) {
+                    const [invSnap, discountSnap] = await Promise.all([
+                        getDocs(q),
+                        getDoc(doc(db, "discount", "settings")).catch(err => {
+                            console.warn("Discount settings read skipped:", err);
+                            return null;
+                        })
+                    ]);
+                    snap = invSnap;
+                    if (discountSnap && discountSnap.exists()) {
+                        applyDiscountSettingsData(discountSnap.data());
+                    }
+                    discountSettingsLoaded = true;
+                } else {
+                    snap = await getDocs(q);
+                }
                 
                 if (snap.empty) {
                     hasMoreData = false;
@@ -2201,6 +2387,174 @@
             scrollAnimFrameId = requestAnimationFrame(animateScroll);
         });
 
+
+        // =========================================================================
+        // READ-ONLY DISCOUNT DISPLAY ENGINE (Employee View — 1 read, 0 writes)
+        // =========================================================================
+        const DISCOUNT_THEME_CLASSES = {
+            red: 'theme-red',
+            gold: 'theme-gold',
+            emerald: 'theme-emerald',
+            magenta: 'theme-magenta'
+        };
+
+        let discountSettings = {
+            enabled: false,
+            percentage: 0,
+            saleName: '',
+            colorTheme: 'red'
+        };
+        let discountSettingsLoaded = false;
+        let saleMarqueeNeedsScroll = false;
+
+        function isDiscountActive() {
+            const pct = Number(discountSettings.percentage);
+            return Boolean(discountSettings.enabled && !isNaN(pct) && pct > 0);
+        }
+
+        function escapeHtmlText(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function applyDiscountSettingsData(raw) {
+            if (!raw || typeof raw !== 'object') return;
+            discountSettings = {
+                enabled: raw.enabled === true,
+                percentage: Number(raw.percentage) || 0,
+                saleName: typeof raw.saleName === 'string' ? raw.saleName.trim() : '',
+                colorTheme: DISCOUNT_THEME_CLASSES[raw.colorTheme] ? raw.colorTheme : 'red'
+            };
+            // Zero overhead when discount is disabled
+            if (isDiscountActive()) {
+                updateSaleMarqueeAnimation();
+            } else {
+                saleMarqueeNeedsScroll = false;
+                const styleEl = document.getElementById('saleMarqueeStyle');
+                if (styleEl) styleEl.textContent = '';
+            }
+        }
+
+        function updateSaleMarqueeAnimation() {
+            const styleEl = document.getElementById('saleMarqueeStyle');
+            if (!styleEl) return;
+
+            const label = (discountSettings.saleName || 'SPECIAL OFFER').trim().toUpperCase();
+            if (!isDiscountActive() || !label) {
+                saleMarqueeNeedsScroll = false;
+                styleEl.textContent = '';
+                return;
+            }
+
+            const probe = document.createElement('span');
+            probe.style.cssText = "position:fixed; visibility:hidden; pointer-events:none; top:-9999px; left:-9999px; white-space:nowrap; font-family:'Inter','Segoe UI',sans-serif; font-size:0.64em; font-weight:800; letter-spacing:0.85px; text-transform:uppercase;";
+            probe.textContent = label;
+            document.body.appendChild(probe);
+            const textWidth = probe.getBoundingClientRect().width;
+            document.body.removeChild(probe);
+
+            const availableInnerWidth = 144;
+            if (textWidth > availableInnerWidth + 2) {
+                const shiftPx = Math.ceil(textWidth - availableInnerWidth + 6);
+                const pauseSec = 2.0;
+                const scrollSec = Math.max(2.6, Number((shiftPx / 28).toFixed(2)));
+                const resetSec = 0.6;
+                const totalSec = Number((pauseSec + scrollSec + pauseSec + resetSec).toFixed(2));
+
+                const pStart = ((pauseSec / totalSec) * 100).toFixed(2);
+                const pEndScroll = (((pauseSec + scrollSec) / totalSec) * 100).toFixed(2);
+                const pEndPause = (((pauseSec + scrollSec + pauseSec) / totalSec) * 100).toFixed(2);
+
+                saleMarqueeNeedsScroll = true;
+                styleEl.textContent = `
+                    :root { --sale-marquee-duration: ${totalSec}s; }
+                    @keyframes saleRibbonScroll {
+                        0%, ${pStart}% { transform: translateX(0); }
+                        ${pEndScroll}%, ${pEndPause}% { transform: translateX(-${shiftPx}px); }
+                        100% { transform: translateX(0); }
+                    }
+                `;
+            } else {
+                saleMarqueeNeedsScroll = false;
+                styleEl.textContent = '';
+            }
+        }
+
+        function buildEmployeeCardHtml(item, index) {
+            const q = item.qty || 0;
+            let qtyClass = "";
+            let oosBadge = "";
+            let cardClass = "inv-card";
+
+            const discountActiveForCard = isDiscountActive() && q > 0;
+            let saleRibbonHtml = "";
+
+            if (q === 0) {
+                qtyClass = "zero";
+                cardClass += " out-of-stock";
+                oosBadge = `<div class="oos-badge">Out of Stock</div>`;
+            } else if (q < 3) {
+                qtyClass = "low";
+            }
+
+            if (discountActiveForCard) {
+                const themeClass = DISCOUNT_THEME_CLASSES[discountSettings.colorTheme] || 'theme-red';
+                cardClass += ` has-discount ${themeClass}`;
+                const saleLabel = escapeHtmlText((discountSettings.saleName || 'SPECIAL OFFER').trim());
+                const scrollClass = saleMarqueeNeedsScroll ? 'is-scrolling' : '';
+                const centerClass = saleMarqueeNeedsScroll ? '' : 'is-centered';
+                saleRibbonHtml = `<div class="sale-ribbon ${centerClass}"><span class="sale-ribbon-track ${scrollClass}">${saleLabel}</span></div>`;
+            }
+
+            const typeLabel = item.type ? `<span style="display: none;">${item.type}</span>` : '';
+            const animDelay = index * 0.05;
+
+            let priceHtml = '';
+            if (discountActiveForCard) {
+                const pct = Math.round(Number(discountSettings.percentage));
+                const basePrice = Number(item.price) || 0;
+                const increasedPrice = Math.round(basePrice * (1 + pct / 100));
+                const offerPrice = Math.round(basePrice);
+                // Employee view: NO My Rate (MR) displayed
+                priceHtml = `
+                    <div class="inv-price-discount-wrap">
+                        <div class="inv-price-top-row">
+                            <span class="inv-mrp-labeled">MRP ₹${(item.mrp || 0).toLocaleString()}</span>
+                            <span class="inv-increased-price">₹${increasedPrice.toLocaleString()}</span>
+                            <span class="inv-off-sticker">${pct}% OFF</span>
+                        </div>
+                        <div class="inv-price-bottom-row">
+                            <span class="inv-offer-card">
+                                <span class="inv-offer-label">Offer</span>
+                                <span class="inv-offer-amount">₹${offerPrice.toLocaleString()}</span>
+                            </span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                priceHtml = `<span class="inv-price"><span class="inv-mrp">₹${(item.mrp || 0).toLocaleString()}</span>₹${(item.price || 0).toLocaleString()}</span>`;
+            }
+
+            return `
+                <div class="${cardClass}" onclick="openCardActionModal('${item.id}')" style="animation-delay: ${animDelay}s;">
+                    ${oosBadge || saleRibbonHtml}
+                    <div class="inv-info">
+                        <span class="inv-name copyable-field">${item.name}</span>
+                        <span class="inv-model copyable-field">${typeLabel}${item.model || 'No Model ID'}</span>
+                        ${priceHtml}
+                    </div>
+                    <div class="inv-qty ${qtyClass}">
+                        <div style="font-size: 0.45em; text-transform: uppercase; color: inherit; letter-spacing: 1px; margin-bottom: 2px; opacity: 0.8;">QTY</div>
+                        <span class="copyable-field">${q === 0 ? '0' : q}</span>
+                    </div>
+                </div>
+            `;
+        }
+
         function renderInventory(dataArray) {
             const grid = document.getElementById('inventoryGrid');
             if (dataArray.length === 0) {
@@ -2211,36 +2565,7 @@
 
             let htmlBuffer = '';
             dataArray.forEach((item, index) => {
-                const q = item.qty || 0;
-                let qtyClass = "";
-                let oosBadge = "";
-                let cardClass = "inv-card";
-
-                if (q === 0) {
-                    qtyClass = "zero";
-                    cardClass += " out-of-stock";
-                    oosBadge = `<div class="oos-badge">Out of Stock</div>`;
-                } else if (q < 3) {
-                    qtyClass = "low";
-                }
-                
-                const typeLabel = item.type ? `<span style="display: none;">${item.type}</span>` : '';
-                const animDelay = index * 0.05;
-
-                htmlBuffer += `
-                    <div class="${cardClass}" onclick="openCardActionModal('${item.id}')" style="animation-delay: ${animDelay}s;">
-                        ${oosBadge}
-                        <div class="inv-info">
-                            <span class="inv-name copyable-field">${item.name}</span>
-                            <span class="inv-model copyable-field">${typeLabel}${item.model || 'No Model ID'}</span>
-                            <span class="inv-price"><span class="inv-mrp">₹${(item.mrp || 0).toLocaleString()}</span>₹${(item.price || 0).toLocaleString()}</span>
-                        </div>
-                        <div class="inv-qty ${qtyClass}">
-                            <div style="font-size: 0.45em; text-transform: uppercase; color: inherit; letter-spacing: 1px; margin-bottom: 2px; opacity: 0.8;">QTY</div>
-                            <span class="copyable-field">${q === 0 ? '0' : q}</span>
-                        </div>
-                    </div>
-                `;
+                htmlBuffer += buildEmployeeCardHtml(item, index);
             });
             grid.innerHTML = htmlBuffer; 
             if(window.updateIcons) window.updateIcons();
@@ -2252,36 +2577,7 @@
 
             let htmlBuffer = '';
             dataArray.forEach((item, index) => {
-                const q = item.qty || 0;
-                let qtyClass = "";
-                let oosBadge = "";
-                let cardClass = "inv-card";
-
-                if (q === 0) {
-                    qtyClass = "zero";
-                    cardClass += " out-of-stock";
-                    oosBadge = `<div class="oos-badge">Out of Stock</div>`;
-                } else if (q < 3) {
-                    qtyClass = "low";
-                }
-                
-                const typeLabel = item.type ? `<span style="display: none;">${item.type}</span>` : '';
-                const animDelay = index * 0.05;
-
-                htmlBuffer += `
-                    <div class="${cardClass}" onclick="openCardActionModal('${item.id}')" style="animation-delay: ${animDelay}s;">
-                        ${oosBadge}
-                        <div class="inv-info">
-                            <span class="inv-name copyable-field">${item.name}</span>
-                            <span class="inv-model copyable-field">${typeLabel}${item.model || 'No Model ID'}</span>
-                            <span class="inv-price"><span class="inv-mrp">₹${(item.mrp || 0).toLocaleString()}</span>₹${(item.price || 0).toLocaleString()}</span>
-                        </div>
-                        <div class="inv-qty ${qtyClass}">
-                            <div style="font-size: 0.45em; text-transform: uppercase; color: inherit; letter-spacing: 1px; margin-bottom: 2px; opacity: 0.8;">QTY</div>
-                            <span class="copyable-field">${q === 0 ? '0' : q}</span>
-                        </div>
-                    </div>
-                `;
+                htmlBuffer += buildEmployeeCardHtml(item, index);
             });
             grid.insertAdjacentHTML('beforeend', htmlBuffer);
             if(window.updateIcons) window.updateIcons();
