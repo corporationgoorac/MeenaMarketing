@@ -335,7 +335,452 @@
         .skeleton-line { height: 12px; background: rgba(255,255,255,0.1); border-radius: 6px; margin-bottom: 10px; position: relative; overflow: hidden; }
         .skeleton-line::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; transform: translateX(-100%); background-image: linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,0.05) 20%, rgba(255,255,255,0) 60%); animation: shimmer 2s infinite; }
 
+
+        /* =========================================================
+           UPGRADED: SUPERMARKET DISCOUNT, SALE RIBBON & ADMIN HUB CSS
+           ========================================================= */
+        :root {
+            --sale-grad: linear-gradient(135deg, #ef4444, #b91c1c);
+            --sale-text: #ffffff;
+            --sale-bg-soft: rgba(239, 68, 68, 0.14);
+            --sale-border: rgba(239, 68, 68, 0.45);
+            --sale-accent: #fca5a5;
+            --sale-glow: rgba(239, 68, 68, 0.35);
+        }
+
+        .theme-red {
+            --sale-grad: linear-gradient(135deg, #ef4444, #b91c1c);
+            --sale-text: #ffffff;
+            --sale-bg-soft: rgba(239, 68, 68, 0.14);
+            --sale-border: rgba(239, 68, 68, 0.48);
+            --sale-accent: #fca5a5;
+            --sale-glow: rgba(239, 68, 68, 0.35);
+        }
+        .theme-gold {
+            --sale-grad: linear-gradient(135deg, #fbbf24, #d97706);
+            --sale-text: #1a1200;
+            --sale-bg-soft: rgba(245, 158, 11, 0.15);
+            --sale-border: rgba(245, 158, 11, 0.55);
+            --sale-accent: #fcd34d;
+            --sale-glow: rgba(245, 158, 11, 0.35);
+        }
+        .theme-emerald {
+            --sale-grad: linear-gradient(135deg, #10b981, #0f766e);
+            --sale-text: #ffffff;
+            --sale-bg-soft: rgba(16, 185, 129, 0.14);
+            --sale-border: rgba(16, 185, 129, 0.48);
+            --sale-accent: #6ee7b7;
+            --sale-glow: rgba(16, 185, 129, 0.35);
+        }
+        .theme-magenta {
+            --sale-grad: linear-gradient(135deg, #a855f7, #ec4899);
+            --sale-text: #ffffff;
+            --sale-bg-soft: rgba(236, 72, 153, 0.14);
+            --sale-border: rgba(236, 72, 153, 0.48);
+            --sale-accent: #f9a8d4;
+            --sale-glow: rgba(236, 72, 153, 0.35);
+        }
+
+        /* Product Card - Discount Active State (Option 2: Corner Ribbon + Supermarket Price) */
+        .inv-card.has-discount {
+            border-color: var(--sale-border);
+            box-shadow: var(--shadow-sm), 0 0 0 1px rgba(255,255,255,0.02);
+        }
+        .inv-card.has-discount:hover, .inv-card.has-discount:active {
+            border-color: var(--sale-accent);
+            box-shadow: var(--shadow-lg), 0 0 18px var(--sale-glow);
+        }
+        .inv-card.has-discount .inv-qty {
+            margin-top: 18px;
+        }
+        .inv-card.has-discount .inv-info {
+            padding-top: 4px;
+        }
+
+        .sale-ribbon {
+            position: absolute;
+            top: 0;
+            right: 0;
+            max-width: 168px;
+            min-width: 78px;
+            padding: 4px 12px;
+            background: var(--sale-grad);
+            color: var(--sale-text);
+            font-size: 0.64em;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.85px;
+            border-bottom-left-radius: 12px;
+            box-shadow: -2px 3px 10px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            white-space: nowrap;
+            z-index: 3;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+        .sale-ribbon.is-centered {
+            justify-content: center;
+        }
+        .sale-ribbon-track {
+            display: inline-block;
+            white-space: nowrap;
+            will-change: transform;
+        }
+        .sale-ribbon-track.is-scrolling {
+            animation: saleRibbonScroll var(--sale-marquee-duration, 8s) linear infinite;
+        }
+
+        .inv-price-discount-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-top: 6px;
+            width: 100%;
+        }
+        .inv-price-top-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+        .inv-mrp-labeled {
+            text-decoration: line-through;
+            font-size: 0.72em;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .inv-increased-price {
+            text-decoration: line-through;
+            font-size: 0.82em;
+            color: #cbd5e1;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+        .inv-off-sticker {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--sale-grad);
+            color: var(--sale-text);
+            font-size: 0.68em;
+            font-weight: 800;
+            letter-spacing: 0.45px;
+            text-transform: uppercase;
+            box-shadow: 0 2px 8px var(--sale-glow);
+            white-space: nowrap;
+            line-height: 1.3;
+        }
+        .inv-price-bottom-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .inv-offer-card {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 10px;
+            background: var(--sale-bg-soft);
+            border: 1px solid var(--sale-border);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 3px 10px rgba(0,0,0,0.2);
+            white-space: nowrap;
+        }
+        .inv-offer-label {
+            font-size: 0.58em;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--sale-accent);
+        }
+        .inv-offer-amount {
+            font-size: 1.08em;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+        }
+        .inv-price-bottom-row .inv-myrate {
+            margin-left: 0;
+        }
+
+        /* Admin Hub (2-Section Selector) */
+        .admin-hub-screen {
+            display: none;
+            padding: 22px 20px;
+        }
+        .admin-hub-subtitle {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-weight: 700;
+            margin: 4px 0 16px 2px;
+        }
+        .admin-hub-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .admin-hub-card {
+            background: linear-gradient(135deg, var(--surface-hover), var(--surface-color));
+            border: 1px solid var(--input-border);
+            border-radius: 18px;
+            padding: 18px 18px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: var(--shadow-sm);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .admin-hub-card:hover, .admin-hub-card:active {
+            transform: translateY(-2px);
+            border-color: var(--accent-color);
+            box-shadow: var(--shadow-lg);
+        }
+        .admin-hub-card.danger-card:hover, .admin-hub-card.danger-card:active {
+            border-color: rgba(239, 68, 68, 0.55);
+        }
+        .admin-hub-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .admin-hub-icon .material-symbols-outlined {
+            font-size: 28px;
+        }
+        .admin-hub-icon.deadstock {
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.32);
+            color: var(--meena-red);
+        }
+        .admin-hub-icon.discount {
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: var(--warning-color);
+        }
+        .admin-hub-info {
+            flex: 1;
+            min-width: 0;
+            text-align: left;
+        }
+        .admin-hub-title {
+            font-size: 1.08em;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .admin-hub-desc {
+            font-size: 0.84em;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+        .hub-status-pill {
+            font-size: 0.65em;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .hub-status-pill.on {
+            background: rgba(16, 185, 129, 0.16);
+            color: var(--success-color);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+        .hub-status-pill.off {
+            background: rgba(148, 163, 184, 0.12);
+            color: var(--text-secondary);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+
+        /* Discount Settings Sub-Modal */
+        .discount-audit-banner {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 12px 15px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.84em;
+            color: var(--text-secondary);
+        }
+        .discount-audit-banner .material-symbols-outlined {
+            color: var(--accent-color);
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .discount-audit-banner strong {
+            color: #ffffff;
+        }
+        .discount-toggle-card {
+            background: var(--surface-color);
+            border: 1px solid var(--input-border);
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+        .discount-toggle-title {
+            font-size: 1.05em;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 3px;
+        }
+        .discount-toggle-desc {
+            font-size: 0.82em;
+            color: var(--text-secondary);
+            line-height: 1.35;
+        }
+        .toggle-switch {
+            position: relative;
+            width: 58px;
+            height: 32px;
+            flex-shrink: 0;
+            cursor: pointer;
+            display: inline-block;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute;
+        }
+        .toggle-slider {
+            position: absolute;
+            inset: 0;
+            background: #334155;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .toggle-slider::before {
+            content: "";
+            position: absolute;
+            height: 24px;
+            width: 24px;
+            left: 3px;
+            top: 3px;
+            background: #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .toggle-switch input:checked + .toggle-slider {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            border-color: rgba(16, 185, 129, 0.5);
+            box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+        }
+        .toggle-switch input:checked + .toggle-slider::before {
+            transform: translateX(26px);
+        }
+
+        .discount-config-panel {
+            overflow: hidden;
+            transition: max-height 0.35s ease, opacity 0.28s ease;
+            max-height: 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .discount-config-panel.open {
+            max-height: 1100px;
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .theme-swatch-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .theme-swatch-btn {
+            border: 2px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 12px 12px;
+            background: var(--surface-color);
+            color: #ffffff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+            text-align: left;
+            font-family: 'Inter', sans-serif;
+            position: relative;
+        }
+        .theme-swatch-btn.selected {
+            border-color: #ffffff;
+            background: var(--surface-hover);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+            transform: translateY(-1px);
+        }
+        .theme-swatch-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+        }
+        .theme-swatch-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .theme-swatch-name {
+            font-size: 0.85em;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .theme-swatch-hint {
+            font-size: 0.7em;
+            color: var(--text-secondary);
+        }
+
+        .discount-preview-wrap {
+            margin-top: 22px;
+            margin-bottom: 10px;
+        }
+        .discount-preview-label {
+            font-size: 0.78em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
     </style>
+    <style id="saleMarqueeStyle"></style>
 </head>
 <body>
 
@@ -729,6 +1174,36 @@
             </div>
         </div>
 
+        <div id="adminHubScreen" class="admin-hub-screen">
+            <div class="admin-hub-subtitle">Select Admin Tool</div>
+            <div class="admin-hub-grid">
+                <div class="admin-hub-card danger-card" onclick="vibrateApp(25); openDeadStockManager()">
+                    <div class="admin-hub-icon deadstock">
+                        <span class="material-symbols-outlined">delete_sweep</span>
+                    </div>
+                    <div class="admin-hub-info">
+                        <div class="admin-hub-title">Dead Stock Manager</div>
+                        <div class="admin-hub-desc">Detect and delete 0-quantity products from the database.</div>
+                    </div>
+                    <span class="material-symbols-outlined" style="color: var(--text-secondary); font-size: 20px;">chevron_right</span>
+                </div>
+
+                <div class="admin-hub-card" onclick="vibrateApp(25); openDiscountSettings()">
+                    <div class="admin-hub-icon discount">
+                        <span class="material-symbols-outlined">percent</span>
+                    </div>
+                    <div class="admin-hub-info">
+                        <div class="admin-hub-title">
+                            Discount &amp; Sale Settings
+                            <span id="hubDiscountStatusPill" class="hub-status-pill off">OFF</span>
+                        </div>
+                        <div class="admin-hub-desc">Toggle festival sales, percentage markup &amp; card color themes.</div>
+                    </div>
+                    <span class="material-symbols-outlined" style="color: var(--text-secondary); font-size: 20px;">chevron_right</span>
+                </div>
+            </div>
+        </div>
+
         <div id="adminUnlockedContent" class="admin-content">
             <div class="stat-card">
                 <div style="text-transform: uppercase; font-size: 0.9em; font-weight: 700; color: var(--text-secondary); letter-spacing: 2px;">Dead Stock Detected</div>
@@ -739,6 +1214,111 @@
             <button class="btn-primary" style="background: linear-gradient(135deg, var(--meena-red), #b91c1c); margin: 0; width: 100%; box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);" onclick="triggerMassDelete()" id="btnMassDelete">
                 <span class="material-symbols-outlined">delete_forever</span>
                 Delete All Non-Stock Products
+            </button>
+        </div>
+    </div>
+
+
+    <!-- ADMIN SUB-MODAL 1: DEAD STOCK MANAGER (Loads Firebase query only when opened) -->
+    <div class="modal" id="modalAdminDeadStock" style="z-index: 2050;">
+        <div class="modal-header">
+            <button class="close-modal" onclick="vibrateApp(30); history.back()"><span class="material-symbols-outlined">arrow_back</span></button>
+            <h2>Dead Stock Manager</h2>
+        </div>
+        <div class="admin-content" style="display: block;">
+            <div class="stat-card">
+                <div style="text-transform: uppercase; font-size: 0.9em; font-weight: 700; color: var(--text-secondary); letter-spacing: 2px;">Dead Stock Detected</div>
+                <div class="stat-num" id="deadStockModalCount">--</div>
+                <div style="color: var(--text-secondary); font-size: 0.9em; line-height: 1.4;">Total products with <span style="color:white; font-weight:bold; background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px;">0 Quantity</span> sitting in database</div>
+            </div>
+            
+            <button class="btn-primary" style="background: linear-gradient(135deg, var(--meena-red), #b91c1c); margin: 0; width: 100%; box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);" onclick="triggerMassDeleteFromModal()" id="btnMassDeleteModal" disabled>
+                <span class="material-symbols-outlined">delete_forever</span>
+                Checking Database...
+            </button>
+        </div>
+    </div>
+
+    <!-- ADMIN SUB-MODAL 2: DISCOUNT & SALE SETTINGS (Single Firestore doc: discount/settings) -->
+    <div class="modal" id="modalAdminDiscount" style="z-index: 2050;">
+        <div class="modal-header">
+            <button class="close-modal" onclick="vibrateApp(30); history.back()"><span class="material-symbols-outlined">arrow_back</span></button>
+            <h2>Discount &amp; Sale Settings</h2>
+        </div>
+        <div class="form-group" style="padding: 20px;">
+            <div class="discount-audit-banner" id="discountAuditBanner">
+                <span class="material-symbols-outlined">verified_user</span>
+                <span id="discountAuditText">Not configured yet. Saving will record your logged-in account name automatically.</span>
+            </div>
+
+            <div class="discount-toggle-card">
+                <div>
+                    <div class="discount-toggle-title">Enable Festival Discount</div>
+                    <div class="discount-toggle-desc">Applies locally to all in-stock cards with zero extra inventory writes.</div>
+                </div>
+                <label class="toggle-switch" aria-label="Enable Discount Toggle">
+                    <input type="checkbox" id="discountEnabledToggle" onchange="onDiscountToggleChange()">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div id="discountConfigPanel" class="discount-config-panel">
+                <div class="input-wrapper">
+                    <label>Festival / Event Name</label>
+                    <input type="text" id="discountSaleName" placeholder="e.g. Christmas Sale, Pongal Sale" maxlength="60" oninput="renderDiscountLivePreview()">
+                </div>
+
+                <div class="input-wrapper">
+                    <label>Discount Percentage (%)</label>
+                    <input type="number" id="discountPercentInput" inputmode="numeric" placeholder="e.g. 30" min="1" max="95" step="1" oninput="renderDiscountLivePreview()">
+                </div>
+
+                <div class="input-wrapper">
+                    <label>Card Color Theme</label>
+                    <div class="theme-swatch-grid" id="themeSwatchGrid">
+                        <button type="button" class="theme-swatch-btn selected" data-theme="red" onclick="selectDiscountTheme('red')">
+                            <span class="theme-swatch-dot" style="background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff;"><span class="material-symbols-outlined" style="font-size:16px;">check</span></span>
+                            <span class="theme-swatch-meta">
+                                <span class="theme-swatch-name">Supermarket Red</span>
+                                <span class="theme-swatch-hint">Christmas / Mega</span>
+                            </span>
+                        </button>
+                        <button type="button" class="theme-swatch-btn" data-theme="gold" onclick="selectDiscountTheme('gold')">
+                            <span class="theme-swatch-dot" style="background: linear-gradient(135deg, #fbbf24, #d97706); color: #1a1200;"></span>
+                            <span class="theme-swatch-meta">
+                                <span class="theme-swatch-name">Festive Gold</span>
+                                <span class="theme-swatch-hint">Pongal / Diwali</span>
+                            </span>
+                        </button>
+                        <button type="button" class="theme-swatch-btn" data-theme="emerald" onclick="selectDiscountTheme('emerald')">
+                            <span class="theme-swatch-dot" style="background: linear-gradient(135deg, #10b981, #0f766e); color: #fff;"></span>
+                            <span class="theme-swatch-meta">
+                                <span class="theme-swatch-name">Fresh Emerald</span>
+                                <span class="theme-swatch-hint">Clean Offer</span>
+                            </span>
+                        </button>
+                        <button type="button" class="theme-swatch-btn" data-theme="magenta" onclick="selectDiscountTheme('magenta')">
+                            <span class="theme-swatch-dot" style="background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff;"></span>
+                            <span class="theme-swatch-meta">
+                                <span class="theme-swatch-name">Royal Magenta</span>
+                                <span class="theme-swatch-hint">Grand Event</span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="discount-preview-wrap">
+                    <div class="discount-preview-label">
+                        <span class="material-symbols-outlined" style="font-size: 16px; color: var(--accent-color);">visibility</span>
+                        Live Card Preview
+                    </div>
+                    <div id="discountLivePreview"></div>
+                </div>
+            </div>
+
+            <button type="button" class="btn-primary" id="btnSaveDiscountSettings" style="width: 100%; margin: 22px 0 0 0;" onclick="saveDiscountSettings()">
+                <span class="material-symbols-outlined">save</span>
+                Save Discount Settings
             </button>
         </div>
     </div>
@@ -1044,6 +1624,10 @@
             if (document.getElementById('adminUnlockedContent').style.display === 'block') {
                 resetAdminLock();
             }
+            // Only lock Admin Hub when modalAdmin itself is closed (NOT when popping a sub-modal)
+            if (!document.getElementById('modalAdmin').classList.contains('active') && document.getElementById('adminHubScreen').style.display === 'block') {
+                resetAdminLock();
+            }
         });
 
         // UPGRADED CARD ACTION MODAL
@@ -1119,6 +1703,8 @@
             updatePinUI();
             document.getElementById('adminLockScreen').style.display = 'block';
             document.getElementById('adminUnlockedContent').style.display = 'none';
+            const hub = document.getElementById('adminHubScreen');
+            if (hub) hub.style.display = 'none';
         }
 
         window.pressAdminKey = function(val) {
@@ -1157,7 +1743,12 @@
 
         async function unlockAdminDashboard() {
             document.getElementById('adminLockScreen').style.display = 'none';
-            document.getElementById('adminUnlockedContent').style.display = 'block';
+            document.getElementById('adminUnlockedContent').style.display = 'none';
+            document.getElementById('adminHubScreen').style.display = 'block';
+            updateAdminHubDiscountBadge();
+            if(window.updateIcons) window.updateIcons();
+            return;
+            // Preserved legacy dead-stock loader below (now invoked on demand via openDeadStockManager)
             document.getElementById('deadStockCount').innerText = "...";
             
             try {
@@ -2038,7 +2629,23 @@
                     }
                 }
 
-                const snap = await getDocs(q);
+                let snap;
+                if (!isLoadMore && !discountSettingsLoaded) {
+                    const [invSnap, discountSnap] = await Promise.all([
+                        getDocs(q),
+                        getDoc(doc(db, "discount", "settings")).catch(err => {
+                            console.warn("Discount settings read skipped:", err);
+                            return null;
+                        })
+                    ]);
+                    snap = invSnap;
+                    if (discountSnap && discountSnap.exists()) {
+                        applyDiscountSettingsData(discountSnap.data());
+                    }
+                    discountSettingsLoaded = true;
+                } else {
+                    snap = await getDocs(q);
+                }
                 
                 if (snap.empty) {
                     hasMoreData = false;
@@ -2144,6 +2751,491 @@
             scrollAnimFrameId = requestAnimationFrame(animateScroll);
         });
 
+
+        // =========================================================================
+        // UPGRADED: SINGLE-DOC DISCOUNT ENGINE (discount/settings — 1 read, 1 write)
+        // =========================================================================
+        const DISCOUNT_THEMES = {
+            red: {
+                name: 'Supermarket Red',
+                className: 'theme-red',
+                grad: 'linear-gradient(135deg, #ef4444, #b91c1c)',
+                checkColor: '#ffffff'
+            },
+            gold: {
+                name: 'Festive Gold',
+                className: 'theme-gold',
+                grad: 'linear-gradient(135deg, #fbbf24, #d97706)',
+                checkColor: '#1a1200'
+            },
+            emerald: {
+                name: 'Fresh Emerald',
+                className: 'theme-emerald',
+                grad: 'linear-gradient(135deg, #10b981, #0f766e)',
+                checkColor: '#ffffff'
+            },
+            magenta: {
+                name: 'Royal Magenta',
+                className: 'theme-magenta',
+                grad: 'linear-gradient(135deg, #a855f7, #ec4899)',
+                checkColor: '#ffffff'
+            }
+        };
+
+        let discountSettings = {
+            enabled: false,
+            percentage: 0,
+            saleName: '',
+            colorTheme: 'red',
+            updatedBy: '',
+            updatedAt: ''
+        };
+        let discountSettingsLoaded = false;
+        let selectedDiscountTheme = 'red';
+        let saleMarqueeNeedsScroll = false;
+
+        function getValidThemeKey(key) {
+            return DISCOUNT_THEMES[key] ? key : 'red';
+        }
+
+        function isDiscountActive() {
+            const pct = Number(discountSettings.percentage);
+            return Boolean(discountSettings.enabled && !isNaN(pct) && pct > 0);
+        }
+
+        function escapeHtmlText(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function applyDiscountSettingsData(raw) {
+            if (!raw || typeof raw !== 'object') return;
+            discountSettings = {
+                enabled: raw.enabled === true,
+                percentage: Number(raw.percentage) || 0,
+                saleName: typeof raw.saleName === 'string' ? raw.saleName.trim() : '',
+                colorTheme: getValidThemeKey(raw.colorTheme),
+                updatedBy: typeof raw.updatedBy === 'string' ? raw.updatedBy : '',
+                updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : ''
+            };
+            selectedDiscountTheme = discountSettings.colorTheme;
+            updateSaleMarqueeAnimation();
+            updateAdminHubDiscountBadge();
+        }
+
+        function updateAdminHubDiscountBadge() {
+            const pill = document.getElementById('hubDiscountStatusPill');
+            if (!pill) return;
+            if (isDiscountActive()) {
+                pill.className = 'hub-status-pill on';
+                pill.innerText = `ON • ${Math.round(discountSettings.percentage)}%`;
+            } else {
+                pill.className = 'hub-status-pill off';
+                pill.innerText = 'OFF';
+            }
+        }
+
+        // Measure the sale ribbon text ONCE (shared by all cards) and build exact 2s-pause + smooth-scroll keyframes
+        function updateSaleMarqueeAnimation() {
+            const styleEl = document.getElementById('saleMarqueeStyle');
+            if (!styleEl) return;
+
+            const label = (discountSettings.saleName || 'SPECIAL OFFER').trim().toUpperCase();
+            if (!isDiscountActive() || !label) {
+                saleMarqueeNeedsScroll = false;
+                styleEl.textContent = '';
+                return;
+            }
+
+            const probe = document.createElement('span');
+            probe.style.cssText = "position:fixed; visibility:hidden; pointer-events:none; top:-9999px; left:-9999px; white-space:nowrap; font-family:'Inter','Segoe UI',sans-serif; font-size:0.64em; font-weight:800; letter-spacing:0.85px; text-transform:uppercase;";
+            probe.textContent = label;
+            document.body.appendChild(probe);
+            const textWidth = probe.getBoundingClientRect().width;
+            document.body.removeChild(probe);
+
+            const availableInnerWidth = 144; // 168px max-width minus 24px horizontal padding
+            if (textWidth > availableInnerWidth + 2) {
+                const shiftPx = Math.ceil(textWidth - availableInnerWidth + 6);
+                const pauseSec = 2.0;
+                const scrollSec = Math.max(2.6, Number((shiftPx / 28).toFixed(2)));
+                const resetSec = 0.6;
+                const totalSec = Number((pauseSec + scrollSec + pauseSec + resetSec).toFixed(2));
+
+                const pStart = ((pauseSec / totalSec) * 100).toFixed(2);
+                const pEndScroll = (((pauseSec + scrollSec) / totalSec) * 100).toFixed(2);
+                const pEndPause = (((pauseSec + scrollSec + pauseSec) / totalSec) * 100).toFixed(2);
+
+                saleMarqueeNeedsScroll = true;
+                styleEl.textContent = `
+                    :root { --sale-marquee-duration: ${totalSec}s; }
+                    @keyframes saleRibbonScroll {
+                        0%, ${pStart}% { transform: translateX(0); }
+                        ${pEndScroll}%, ${pEndPause}% { transform: translateX(-${shiftPx}px); }
+                        100% { transform: translateX(0); }
+                    }
+                `;
+            } else {
+                saleMarqueeNeedsScroll = false;
+                styleEl.textContent = '';
+            }
+        }
+
+        function buildInventoryCardHtml(item, index) {
+            const q = item.qty || 0;
+            let qtyClass = "";
+            let oosBadge = "";
+            let cardClass = "inv-card";
+
+            const discountActiveForCard = isDiscountActive() && q > 0;
+            const themeClass = discountActiveForCard ? DISCOUNT_THEMES[getValidThemeKey(discountSettings.colorTheme)].className : "";
+            let saleRibbonHtml = "";
+
+            if (q === 0) {
+                qtyClass = "zero";
+                cardClass += " out-of-stock";
+                oosBadge = `<div class="oos-badge">Out of Stock</div>`;
+            } else if (q < 3) {
+                qtyClass = "low";
+            }
+
+            if (discountActiveForCard) {
+                cardClass += ` has-discount ${themeClass}`;
+                const saleLabel = escapeHtmlText((discountSettings.saleName || 'SPECIAL OFFER').trim());
+                const scrollClass = saleMarqueeNeedsScroll ? 'is-scrolling' : '';
+                const centerClass = saleMarqueeNeedsScroll ? '' : 'is-centered';
+                saleRibbonHtml = `<div class="sale-ribbon ${centerClass}"><span class="sale-ribbon-track ${scrollClass}">${saleLabel}</span></div>`;
+            }
+
+            const typeLabel = item.type ? `<span style="display: none;">${item.type}</span>` : '';
+            const animDelay = index * 0.05;
+
+            let priceHtml = '';
+            if (discountActiveForCard) {
+                const pct = Math.round(Number(discountSettings.percentage));
+                const basePrice = Number(item.price) || 0;
+                const increasedPrice = Math.round(basePrice * (1 + pct / 100));
+                const offerPrice = Math.round(basePrice);
+                priceHtml = `
+                    <div class="inv-price-discount-wrap">
+                        <div class="inv-price-top-row">
+                            <span class="inv-mrp-labeled">MRP ₹${(item.mrp || 0).toLocaleString()}</span>
+                            <span class="inv-increased-price">₹${increasedPrice.toLocaleString()}</span>
+                            <span class="inv-off-sticker">${pct}% OFF</span>
+                        </div>
+                        <div class="inv-price-bottom-row">
+                            <span class="inv-offer-card">
+                                <span class="inv-offer-label">Offer</span>
+                                <span class="inv-offer-amount">₹${offerPrice.toLocaleString()}</span>
+                            </span>
+                            <span class="inv-myrate">MR: ₹${(item.myRate || 0).toLocaleString()}</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                priceHtml = `
+                    <span class="inv-price">
+                        <span class="inv-mrp">₹${(item.mrp || 0).toLocaleString()}</span>
+                        ₹${(item.price || 0).toLocaleString()} 
+                        <span class="inv-myrate">MR: ₹${(item.myRate || 0).toLocaleString()}</span>
+                    </span>
+                `;
+            }
+
+            return `
+                <div class="${cardClass}" onclick="openCardActionModal('${item.id}')" style="animation-delay: ${animDelay}s;">
+                    ${oosBadge || saleRibbonHtml}
+                    <div class="inv-info">
+                        <span class="inv-name copyable-field">${item.name}</span>
+                        <span class="inv-model copyable-field">${typeLabel}${item.model || 'No Model ID'}</span>
+                        ${priceHtml}
+                    </div>
+                    <div class="inv-qty ${qtyClass}">
+                        <div style="font-size: 0.45em; text-transform: uppercase; color: inherit; letter-spacing: 1px; margin-bottom: 2px; opacity: 0.8;">QTY</div>
+                        <span class="copyable-field">${q === 0 ? '0' : q}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Admin Sub-Modal 1: Dead Stock Manager (Runs query ONLY when clicked) ---
+        window.openDeadStockManager = async function() {
+            openModal('modalAdminDeadStock');
+            document.getElementById('deadStockModalCount').innerText = "...";
+            const btn = document.getElementById('btnMassDeleteModal');
+            btn.disabled = true;
+            btn.innerHTML = `<span class="material-symbols-outlined">autorenew</span> Checking Database...`;
+            btn.style.background = "#334155";
+            btn.style.boxShadow = "none";
+            if(window.updateIcons) window.updateIcons();
+
+            try {
+                const q = query(collection(db, "inventory"), where("qty", "==", 0));
+                const snap = await getDocs(q);
+                document.getElementById('deadStockModalCount').innerText = snap.size;
+                document.getElementById('deadStockCount').innerText = snap.size;
+
+                if (snap.size === 0) {
+                    btn.disabled = true;
+                    btn.innerHTML = `<span class="material-symbols-outlined">check_circle</span> Database is Clean`;
+                    btn.style.background = "#334155";
+                    btn.style.boxShadow = "none";
+                } else {
+                    btn.disabled = false;
+                    btn.innerHTML = `<span class="material-symbols-outlined">delete_forever</span> Delete ${snap.size} Dead Stock Products`;
+                    btn.style.background = "linear-gradient(135deg, var(--meena-red), #b91c1c)";
+                    btn.style.boxShadow = "0 8px 25px rgba(239, 68, 68, 0.4)";
+                }
+                if(window.updateIcons) window.updateIcons();
+            } catch (err) {
+                console.error("Failed to load dead stock", err);
+                showToast("Failed to connect to database.", "error");
+                document.getElementById('deadStockModalCount').innerText = "Err";
+            }
+        };
+
+        window.triggerMassDeleteFromModal = async function() {
+            vibrateApp();
+            const countStr = document.getElementById('deadStockModalCount').innerText;
+            const count = parseInt(countStr);
+            if (isNaN(count) || count === 0) return;
+
+            const isConfirmed = await openConfirmModal(
+                "CRITICAL WARNING",
+                `You are about to permanently delete ${count} out-of-stock products from the Meena Marketing database. This action CANNOT be undone. Proceed?`,
+                false,
+                "",
+                "var(--meena-red)",
+                "Yes, Delete All"
+            );
+
+            if (!isConfirmed) return;
+
+            const btn = document.getElementById('btnMassDeleteModal');
+            btn.disabled = true;
+            btn.innerHTML = "Deleting from Database...";
+
+            try {
+                const q = query(collection(db, "inventory"), where("qty", "==", 0));
+                const snap = await getDocs(q);
+
+                let batch = writeBatch(db);
+                let operations = 0;
+
+                for (let i = 0; i < snap.docs.length; i++) {
+                    batch.delete(snap.docs[i].ref);
+                    operations++;
+                    if (operations === 500) {
+                        await batch.commit();
+                        batch = writeBatch(db);
+                        operations = 0;
+                    }
+                }
+                if (operations > 0) {
+                    await batch.commit();
+                }
+
+                showToast(`Successfully wiped ${snap.size} zero-quantity products.`, "success");
+                document.getElementById('deadStockModalCount').innerText = "0";
+                document.getElementById('deadStockCount').innerText = "0";
+                btn.innerHTML = `<span class="material-symbols-outlined">check_circle</span> Database Cleaned`;
+                btn.style.background = "#334155";
+                btn.style.boxShadow = "none";
+                if(window.updateIcons) window.updateIcons();
+
+                showingLowStock = false;
+                currentSearchTerm = '';
+                document.getElementById('searchInventory').value = '';
+                loadInventory();
+            } catch (err) {
+                console.error("Mass delete failed", err);
+                showToast("Server error during deletion. Try again.", "error");
+                btn.disabled = false;
+                btn.innerHTML = `<span class="material-symbols-outlined">delete_forever</span> Retry Deletion`;
+                if(window.updateIcons) window.updateIcons();
+            }
+        };
+
+        // --- Admin Sub-Modal 2: Discount & Sale Settings (Uses cached doc — 0 extra reads on open) ---
+        window.openDiscountSettings = function() {
+            const toggle = document.getElementById('discountEnabledToggle');
+            const nameInput = document.getElementById('discountSaleName');
+            const pctInput = document.getElementById('discountPercentInput');
+
+            toggle.checked = discountSettings.enabled === true;
+            nameInput.value = discountSettings.saleName || '';
+            pctInput.value = discountSettings.percentage > 0 ? Math.round(discountSettings.percentage) : '';
+            selectedDiscountTheme = getValidThemeKey(discountSettings.colorTheme);
+
+            updateDiscountAuditBanner();
+            syncThemeSwatchUI();
+            onDiscountToggleChange();
+            openModal('modalAdminDiscount');
+            if(window.updateIcons) window.updateIcons();
+        };
+
+        function updateDiscountAuditBanner() {
+            const textEl = document.getElementById('discountAuditText');
+            if (!textEl) return;
+            if (discountSettings.updatedBy || discountSettings.updatedAt) {
+                const who = escapeHtmlText(discountSettings.updatedBy || 'Admin');
+                let when = '';
+                if (discountSettings.updatedAt) {
+                    try {
+                        when = new Date(discountSettings.updatedAt).toLocaleString('en-IN', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hour12: true
+                        });
+                    } catch (e) {
+                        when = '';
+                    }
+                }
+                textEl.innerHTML = `Last saved by <strong>${who}</strong>${when ? ` &bull; ${when}` : ''}`;
+            } else {
+                textEl.innerHTML = `Not configured yet. Saving will record your logged-in account name automatically.`;
+            }
+        }
+
+        window.onDiscountToggleChange = function() {
+            const enabled = document.getElementById('discountEnabledToggle').checked;
+            const panel = document.getElementById('discountConfigPanel');
+            if (enabled) {
+                panel.classList.add('open');
+                renderDiscountLivePreview();
+            } else {
+                panel.classList.remove('open');
+            }
+        };
+
+        function syncThemeSwatchUI() {
+            const buttons = document.querySelectorAll('#themeSwatchGrid .theme-swatch-btn');
+            buttons.forEach(btn => {
+                const key = btn.getAttribute('data-theme');
+                const dot = btn.querySelector('.theme-swatch-dot');
+                if (key === selectedDiscountTheme) {
+                    btn.classList.add('selected');
+                    if (dot) dot.innerHTML = `<span class="material-symbols-outlined" style="font-size:16px; color:${DISCOUNT_THEMES[key].checkColor};">check</span>`;
+                } else {
+                    btn.classList.remove('selected');
+                    if (dot) dot.innerHTML = '';
+                }
+            });
+            if(window.updateIcons) window.updateIcons();
+        }
+
+        window.selectDiscountTheme = function(themeKey) {
+            vibrateApp(18);
+            selectedDiscountTheme = getValidThemeKey(themeKey);
+            syncThemeSwatchUI();
+            renderDiscountLivePreview();
+        };
+
+        window.renderDiscountLivePreview = function() {
+            const previewEl = document.getElementById('discountLivePreview');
+            if (!previewEl) return;
+            const rawName = document.getElementById('discountSaleName').value.trim();
+            const rawPct = parseInt(document.getElementById('discountPercentInput').value, 10);
+            const pct = (!isNaN(rawPct) && rawPct > 0 && rawPct <= 95) ? rawPct : 30;
+            const saleLabel = escapeHtmlText(rawName || 'Christmas Sale');
+            const theme = DISCOUNT_THEMES[getValidThemeKey(selectedDiscountTheme)];
+            const sampleMrp = 1500;
+            const sampleBase = 1000;
+            const sampleIncreased = Math.round(sampleBase * (1 + pct / 100));
+            const sampleMyRate = 850;
+
+            previewEl.innerHTML = `
+                <div class="inv-card has-discount ${theme.className}" style="cursor: default; animation: none; pointer-events: none;">
+                    <div class="sale-ribbon is-centered"><span class="sale-ribbon-track">${saleLabel}</span></div>
+                    <div class="inv-info">
+                        <span class="inv-name">Sample Mixer Grinder</span>
+                        <span class="inv-model">MG-500W</span>
+                        <div class="inv-price-discount-wrap">
+                            <div class="inv-price-top-row">
+                                <span class="inv-mrp-labeled">MRP ₹${sampleMrp.toLocaleString()}</span>
+                                <span class="inv-increased-price">₹${sampleIncreased.toLocaleString()}</span>
+                                <span class="inv-off-sticker">${pct}% OFF</span>
+                            </div>
+                            <div class="inv-price-bottom-row">
+                                <span class="inv-offer-card">
+                                    <span class="inv-offer-label">Offer</span>
+                                    <span class="inv-offer-amount">₹${sampleBase.toLocaleString()}</span>
+                                </span>
+                                <span class="inv-myrate">MR: ₹${sampleMyRate.toLocaleString()}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="inv-qty">
+                        <div style="font-size: 0.45em; text-transform: uppercase; color: inherit; letter-spacing: 1px; margin-bottom: 2px; opacity: 0.8;">QTY</div>
+                        <span>12</span>
+                    </div>
+                </div>
+            `;
+        };
+
+        window.saveDiscountSettings = async function() {
+            vibrateApp(35);
+            const enabled = document.getElementById('discountEnabledToggle').checked;
+            const saleNameInput = document.getElementById('discountSaleName').value.trim();
+            const pctRaw = document.getElementById('discountPercentInput').value.trim();
+            const pctNum = parseInt(pctRaw, 10);
+
+            if (enabled) {
+                if (isNaN(pctNum) || pctNum < 1 || pctNum > 95) {
+                    showToast("Please enter a valid percentage between 1 and 95.", "error");
+                    document.getElementById('discountPercentInput').focus();
+                    return;
+                }
+            }
+
+            const btn = document.getElementById('btnSaveDiscountSettings');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = "Saving Settings...";
+
+            try {
+                const realEditorName = await window.getFreshUserName();
+                const nowIso = new Date().toISOString();
+                const payload = {
+                    enabled: enabled,
+                    percentage: !isNaN(pctNum) && pctNum >= 1 ? Math.min(pctNum, 95) : (discountSettings.percentage || 0),
+                    saleName: saleNameInput || (enabled ? 'Special Offer' : (discountSettings.saleName || '')),
+                    colorTheme: getValidThemeKey(selectedDiscountTheme),
+                    updatedBy: realEditorName,
+                    updatedAt: nowIso
+                };
+
+                // Single Firestore write in discount/settings document
+                await setDoc(doc(db, "discount", "settings"), payload, { merge: true });
+
+                // Update local memory cache immediately (zero extra Firebase reads!)
+                applyDiscountSettingsData(payload);
+                discountSettingsLoaded = true;
+                updateDiscountAuditBanner();
+
+                // Re-render already cached inventory cards instantly
+                if (inventoryCache.length > 0) {
+                    renderInventory(inventoryCache);
+                }
+
+                showToast(enabled ? `Discount ON (${payload.percentage}%) saved!` : "Discount turned OFF & saved.", "success");
+            } catch (err) {
+                console.error("Failed to save discount settings:", err);
+                showToast(err.message || "Failed to save discount settings.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                if(window.updateIcons) window.updateIcons();
+            }
+        };
+
         // UPGRADED CARD RENDER FOR ADMIN
         function renderInventory(dataArray) {
             const grid = document.getElementById('inventoryGrid');
@@ -2155,40 +3247,7 @@
 
             let htmlBuffer = '';
             dataArray.forEach((item, index) => {
-                const q = item.qty || 0;
-                let qtyClass = "";
-                let oosBadge = "";
-                let cardClass = "inv-card";
-
-                if (q === 0) {
-                    qtyClass = "zero";
-                    cardClass += " out-of-stock";
-                    oosBadge = `<div class="oos-badge">Out of Stock</div>`;
-                } else if (q < 3) {
-                    qtyClass = "low";
-                }
-                
-                const typeLabel = item.type ? `<span style="display: none;">${item.type}</span>` : '';
-                const animDelay = index * 0.05;
-
-                htmlBuffer += `
-                    <div class="${cardClass}" onclick="openCardActionModal('${item.id}')" style="animation-delay: ${animDelay}s;">
-                        ${oosBadge}
-                        <div class="inv-info">
-                            <span class="inv-name copyable-field">${item.name}</span>
-                            <span class="inv-model copyable-field">${typeLabel}${item.model || 'No Model ID'}</span>
-                            <span class="inv-price">
-                                <span class="inv-mrp">₹${(item.mrp || 0).toLocaleString()}</span>
-                                ₹${(item.price || 0).toLocaleString()} 
-                                <span class="inv-myrate">MR: ₹${(item.myRate || 0).toLocaleString()}</span>
-                            </span>
-                        </div>
-                        <div class="inv-qty ${qtyClass}">
-                            <div style="font-size: 0.45em; text-transform: uppercase; color: inherit; letter-spacing: 1px; margin-bottom: 2px; opacity: 0.8;">QTY</div>
-                            <span class="copyable-field">${q === 0 ? '0' : q}</span>
-                        </div>
-                    </div>
-                `;
+                htmlBuffer += buildInventoryCardHtml(item, index);
             });
             grid.innerHTML = htmlBuffer; 
             if(window.updateIcons) window.updateIcons();
@@ -2200,40 +3259,7 @@
 
             let htmlBuffer = '';
             dataArray.forEach((item, index) => {
-                const q = item.qty || 0;
-                let qtyClass = "";
-                let oosBadge = "";
-                let cardClass = "inv-card";
-
-                if (q === 0) {
-                    qtyClass = "zero";
-                    cardClass += " out-of-stock";
-                    oosBadge = `<div class="oos-badge">Out of Stock</div>`;
-                } else if (q < 3) {
-                    qtyClass = "low";
-                }
-                
-                const typeLabel = item.type ? `<span style="display: none;">${item.type}</span>` : '';
-                const animDelay = index * 0.05;
-
-                htmlBuffer += `
-                    <div class="${cardClass}" onclick="openCardActionModal('${item.id}')" style="animation-delay: ${animDelay}s;">
-                        ${oosBadge}
-                        <div class="inv-info">
-                            <span class="inv-name copyable-field">${item.name}</span>
-                            <span class="inv-model copyable-field">${typeLabel}${item.model || 'No Model ID'}</span>
-                            <span class="inv-price">
-                                <span class="inv-mrp">₹${(item.mrp || 0).toLocaleString()}</span>
-                                ₹${(item.price || 0).toLocaleString()} 
-                                <span class="inv-myrate">MR: ₹${(item.myRate || 0).toLocaleString()}</span>
-                            </span>
-                        </div>
-                        <div class="inv-qty ${qtyClass}">
-                            <div style="font-size: 0.45em; text-transform: uppercase; color: inherit; letter-spacing: 1px; margin-bottom: 2px; opacity: 0.8;">QTY</div>
-                            <span class="copyable-field">${q === 0 ? '0' : q}</span>
-                        </div>
-                    </div>
-                `;
+                htmlBuffer += buildInventoryCardHtml(item, index);
             });
             grid.insertAdjacentHTML('beforeend', htmlBuffer);
             if(window.updateIcons) window.updateIcons();
