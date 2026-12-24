@@ -2885,13 +2885,68 @@
             }
         }
 
+        // Smart MRP-Safe Reverse-Discount Engine (O(1) local math, zero delay, zero extra DB reads)
+        function computeCardDiscountPricing(rawBasePrice, rawMrp, rawPct) {
+            const basePrice = Math.round(Number(rawBasePrice) || 0);
+            const mrp = Math.round(Number(rawMrp) || 0);
+            const configuredPct = Math.round(Number(rawPct) || 0);
+
+            // Guard: missing/invalid values or selling price already at/above (MRP - 1)
+            if (basePrice <= 0 || mrp <= 0 || configuredPct < 1 || configuredPct >= 100 || basePrice >= mrp - 1) {
+                return {
+                    canShowDiscount: false,
+                    mrp,
+                    increasedPrice: basePrice,
+                    offerPrice: basePrice,
+                    effectivePct: 0,
+                    isMrpCapped: false
+                };
+            }
+
+            // Reverse-discount formula so (increasedPrice - configuredPct%) matches basePrice accurately
+            let increasedPrice = Math.round(basePrice / (1 - configuredPct / 100));
+            let effectivePct = configuredPct;
+            let isMrpCapped = false;
+
+            // Strictly cap struck-through price at (MRP - 1) if it reaches or exceeds MRP
+            if (increasedPrice >= mrp) {
+                increasedPrice = mrp - 1;
+                isMrpCapped = true;
+                effectivePct = Math.round(((increasedPrice - basePrice) / increasedPrice) * 100);
+            }
+
+            // Final safety guard: never show a 0% OFF sticker or non-discounted markup
+            if (increasedPrice <= basePrice || effectivePct < 1) {
+                return {
+                    canShowDiscount: false,
+                    mrp,
+                    increasedPrice: basePrice,
+                    offerPrice: basePrice,
+                    effectivePct: 0,
+                    isMrpCapped: false
+                };
+            }
+
+            return {
+                canShowDiscount: true,
+                mrp,
+                increasedPrice,
+                offerPrice: basePrice,
+                effectivePct,
+                isMrpCapped
+            };
+        }
+
         function buildInventoryCardHtml(item, index) {
             const q = item.qty || 0;
             let qtyClass = "";
             let oosBadge = "";
             let cardClass = "inv-card";
 
-            const discountActiveForCard = isDiscountActive() && q > 0;
+            const discountPricing = (isDiscountActive() && q > 0)
+                ? computeCardDiscountPricing(item.price, item.mrp, discountSettings.percentage)
+                : null;
+            const discountActiveForCard = Boolean(discountPricing && discountPricing.canShowDiscount);
             const themeClass = discountActiveForCard ? DISCOUNT_THEMES[getValidThemeKey(discountSettings.colorTheme)].className : "";
             let saleRibbonHtml = "";
 
@@ -2916,10 +2971,9 @@
 
             let priceHtml = '';
             if (discountActiveForCard) {
-                const pct = Math.round(Number(discountSettings.percentage));
-                const basePrice = Number(item.price) || 0;
-                const increasedPrice = Math.round(basePrice * (1 + pct / 100));
-                const offerPrice = Math.round(basePrice);
+                const pct = discountPricing.effectivePct;
+                const increasedPrice = discountPricing.increasedPrice;
+                const offerPrice = discountPricing.offerPrice;
                 priceHtml = `
                     <div class="inv-price-discount-wrap">
                         <div class="inv-price-top-row">
@@ -3148,7 +3202,9 @@
             const theme = DISCOUNT_THEMES[getValidThemeKey(selectedDiscountTheme)];
             const sampleMrp = 1500;
             const sampleBase = 1000;
-            const sampleIncreased = Math.round(sampleBase * (1 + pct / 100));
+            const samplePricing = computeCardDiscountPricing(sampleBase, sampleMrp, pct);
+            const sampleIncreased = samplePricing.increasedPrice;
+            const sampleEffectivePct = samplePricing.effectivePct;
             const sampleMyRate = 850;
 
             previewEl.innerHTML = `
@@ -3161,7 +3217,7 @@
                             <div class="inv-price-top-row">
                                 <span class="inv-mrp-labeled">MRP ₹${sampleMrp.toLocaleString()}</span>
                                 <span class="inv-increased-price">₹${sampleIncreased.toLocaleString()}</span>
-                                <span class="inv-off-sticker">${pct}% OFF</span>
+                                <span class="inv-off-sticker">${sampleEffectivePct}% OFF</span>
                             </div>
                             <div class="inv-price-bottom-row">
                                 <span class="inv-offer-card">
